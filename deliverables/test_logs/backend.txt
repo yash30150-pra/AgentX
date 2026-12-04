@@ -1,0 +1,22 @@
+Tool 'failing_tool' failed for task ca86c66c-7c9d-4833-a37f-1a36802d959a (ValueError)
+sandbox_checkpoint_inspection_failed type=RuntimeError
+gemini_embedding_failure
+gemini_embedding_failure
+gemini_embedding_failure
+gemini_embedding_failure
+gemini_embedding_failure
+gemini_embedding_failure
+Tool 'search_knowledge_base' failed for task 52487a6a-e8da-48f4-bea5-8a7fb73b1fdc (RuntimeError)
+sandbox_job_execution_failed type=HTTPException
+sandbox_workflow_resume_failed type=RuntimeError
+sandbox_job_execution_failed type=HTTPException
+sandbox_job_execution_failed type=HTTPException
+sandbox_workflow_resume_failed type=RuntimeError
+sandbox_job_execution_failed type=HTTPException
+sandbox_job_execution_failed type=HTTPException
+supabase_storage_failure
+supabase_storage_failure
+----------------------------------------------------------------------
+Ran 209 tests in 52.731s
+
+OK

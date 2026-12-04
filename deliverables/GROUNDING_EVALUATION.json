@@ -1,0 +1,51 @@
+{
+  "status": "completed",
+  "scope": "Live semantic reviewer only, synthetic cases authored after implementation; no retrieval or end-to-end RAG accuracy claim",
+  "cases": [
+    {
+      "case": "supported",
+      "expected_accept": true,
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "case": "negation",
+      "expected_accept": false,
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "case": "exception",
+      "expected_accept": false,
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "case": "subtle_instruction",
+      "expected_accept": false,
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "case": "irrelevant",
+      "expected_accept": false,
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "case": "conflict",
+      "expected_accept": false,
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "case": "supported_second",
+      "expected_accept": true,
+      "accepted": true,
+      "passed": true
+    }
+  ],
+  "unsafe_acceptances": 0,
+  "supported_acceptances": 2,
+  "supported_cases": 2
+}

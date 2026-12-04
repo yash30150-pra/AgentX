@@ -1,0 +1,14 @@
+
+> agentx-frontend@0.1.0 build
+> vite build
+
+vite v8.3.7 building client environment for production...
+transforming...
+✓ 1621 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.35 kB │ gzip:   0.26 kB
+dist/assets/index-iZZHY3zr.css   15.83 kB │ gzip:   3.94 kB
+dist/assets/index-mi44_6c4.js   472.40 kB │ gzip: 133.79 kB
+
+✓ built in 1.74s

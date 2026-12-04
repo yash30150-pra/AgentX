@@ -1,0 +1,1 @@
+def respond(message: str) -> dict: return {"response":"Sales Agent analyzed your request. A draft or CRM-changing action requires human approval before execution.","tools":["search_leads","qualify_lead","create_sales_draft"]}

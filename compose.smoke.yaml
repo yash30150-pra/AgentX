@@ -1,0 +1,42 @@
+x-app: &app
+  build: ./backend
+  environment:
+    APP_ENV: production
+    SANDBOX_WORKFLOWS_ENABLED: "true"
+    KNOWLEDGE_CHAT_ENABLED: "false"
+    SMOKE_RUN: ${SMOKE_RUN:?run deployment-smoke-test.ps1}
+    DATABASE_URL: postgresql+psycopg://smoke:${SMOKE_PASSWORD:?missing temporary password}@smoke-db:5432/smoke
+
+services:
+  smoke-db:
+    image: pgvector/pgvector:pg16-trixie
+    environment:
+      POSTGRES_USER: smoke
+      POSTGRES_DB: smoke
+      POSTGRES_PASSWORD: ${SMOKE_PASSWORD:?}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=smoke-db -keyout /tmp/db.key -out /tmp/db.crt 2>/dev/null
+        chown postgres /tmp/db.key /tmp/db.crt
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/db.crt -c ssl_key_file=/tmp/db.key -c cluster_name=${SMOKE_RUN:?}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "smoke", "-d", "smoke"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  backend:
+    <<: *app
+  worker:
+    <<: *app
+    command: ["/bin/sh", "-ec", "python -m scripts.sandbox_worker & pid=$$!; echo $$pid > /tmp/agentx-worker.pid; wait $$pid"]
+    restart: "on-failure:3"
+  frontend:
+    build: ./frontend
+networks:
+  default:
+    internal: true
+volumes:
+  data: {}

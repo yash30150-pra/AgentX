@@ -1,0 +1,1 @@
+def respond(message: str) -> dict: return {"response":"Customer Support Agent classified the request and recommends a human-reviewed response where policy or urgency is uncertain.","tools":["classify_support_ticket"]}

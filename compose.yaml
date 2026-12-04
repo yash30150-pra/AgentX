@@ -1,0 +1,55 @@
+name: agentx-local
+services:
+  backend:
+    image: agentx-backend:local
+    build:
+      context: ./backend
+    # Contains server-only credentials. It is never copied into an image.
+    env_file: ./backend/.env
+    environment:
+      APP_ENV: production
+      API_V1_PREFIX: /api/v1
+      # A deliberate shell variable is required. This avoids silently using a
+      # pre-existing remote DATABASE_URL from backend/.env.
+      DATABASE_URL: ${AGENTX_DEPLOY_DATABASE_URL:-}
+      CORS_ORIGINS: http://localhost:8080
+      DOCUMENT_DELETION_ENABLED: "false"
+      KNOWLEDGE_CHAT_ENABLED: "false"
+      SANDBOX_WORKFLOWS_ENABLED: ${AGENTX_SANDBOX_WORKFLOWS_ENABLED:-false}
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Opt-in only. The worker does not receive the API's provider credentials.
+  worker:
+    profiles: [sandbox]
+    image: agentx-backend:local
+    command: ["python", "-m", "scripts.sandbox_worker"]
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${AGENTX_DEPLOY_DATABASE_URL:-}
+      SANDBOX_WORKFLOWS_ENABLED: ${AGENTX_SANDBOX_WORKFLOWS_ENABLED:-false}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
