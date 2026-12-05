@@ -162,7 +162,7 @@ def cancel_missing_checkpoint(db: Session, owner: UUID, workflow_id: UUID) -> Sa
         raise HTTPException(500,"Workflow recovery could not be completed.") from None
 
 
-def create_email_workflow(db: Session, owner: UUID, source_id: UUID, recipient: str, *, idempotency_key: UUID | None = None, request_hash: str | None = None) -> SandboxWorkflow:
+def create_email_workflow(db: Session, owner: UUID, source_id: UUID, recipient: str, *, idempotency_key: UUID | None = None, request_hash: str | None = None, proposal_context: dict | None = None) -> SandboxWorkflow:
     """Prepare an immutable sandbox draft and its own approval checkpoint."""
     source=owned_workflow(db,owner,source_id)
     lead=db.query(SandboxLead).filter_by(workflow_id=source.id,user_id=owner).one_or_none()
@@ -181,7 +181,7 @@ def create_email_workflow(db: Session, owner: UUID, source_id: UUID, recipient: 
         conversation=Conversation(user_id=owner,title="Sandbox outreach draft",status="open"); db.add(conversation); db.flush()
         task=Task(conversation_id=conversation.id,title="Sandbox email workflow",description="Prepare a sandbox outreach email",status="awaiting_approval",priority="normal"); db.add(task); db.flush()
         approval=Approval(task_id=task.id,action_type=SEND_EMAIL.name,action_payload=action,status="pending"); db.add(approval); db.flush()
-        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective="Prepare a sandbox outreach email",status="awaiting_approval",plan=state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
+        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective="Prepare a sandbox outreach email",status="awaiting_approval",plan=[{**state["plan"][0],"proposal_context":proposal_context},*state["plan"][1:]] if proposal_context else state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
         workflow.idempotency_key=idempotency_key; workflow.request_hash=request_hash
         db.add(workflow); db.flush()
         db.add(SandboxEmailDraft(id=draft_id,user_id=owner,workflow_id=workflow_id,lead_id=lead.id,recipient=recipient,subject=subject,body=body))
@@ -191,7 +191,7 @@ def create_email_workflow(db: Session, owner: UUID, source_id: UUID, recipient: 
         raise HTTPException(500,"Sandbox email draft could not be created.") from None
 
 
-def create_support_workflow(db: Session, owner: UUID, ticket_id: UUID, *, resolution: str | None = None) -> SandboxWorkflow:
+def create_support_workflow(db: Session, owner: UUID, ticket_id: UUID, *, resolution: str | None = None, idempotency_key: UUID | None = None, request_hash: str | None = None, proposal_context: dict | None = None) -> SandboxWorkflow:
     ticket=db.query(SandboxTicket).filter_by(id=ticket_id,user_id=owner).one_or_none()
     if ticket is None: raise HTTPException(404,"Sandbox ticket not found")
     if ticket.status not in ({"open","escalated"} if resolution is not None else {"open"}): raise HTTPException(409,"Ticket cannot be updated.")
@@ -209,14 +209,15 @@ def create_support_workflow(db: Session, owner: UUID, ticket_id: UUID, *, resolu
         conversation=Conversation(user_id=owner,title="Sandbox support resolution" if resolution is not None else "Sandbox support escalation",status="open"); db.add(conversation); db.flush()
         task=Task(conversation_id=conversation.id,title="Sandbox support workflow",description=objective,status="awaiting_approval",priority="normal"); db.add(task); db.flush()
         approval=Approval(task_id=task.id,action_type=spec.name,action_payload=action,status="pending"); db.add(approval); db.flush()
-        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective=objective,status="awaiting_approval",plan=state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
+        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective=objective,status="awaiting_approval",plan=[{**state["plan"][0],"proposal_context":proposal_context},*state["plan"][1:]] if proposal_context else state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
+        workflow.idempotency_key=idempotency_key; workflow.request_hash=request_hash
         db.add(workflow); db.commit(); db.refresh(workflow); return workflow
     except Exception as exc:
         db.rollback(); logger.error("sandbox_support_create_failed type=%s",type(exc).__name__)
         raise HTTPException(500,"Sandbox support workflow could not be created.") from None
 
 
-def create_lead_update_workflow(db: Session, owner: UUID, lead_id: UUID, notes: str, *, idempotency_key: UUID | None = None, request_hash: str | None = None) -> SandboxWorkflow:
+def create_lead_update_workflow(db: Session, owner: UUID, lead_id: UUID, notes: str, *, idempotency_key: UUID | None = None, request_hash: str | None = None, proposal_context: dict | None = None) -> SandboxWorkflow:
     lead=db.query(SandboxLead).filter_by(id=lead_id,user_id=owner).one_or_none()
     if lead is None: raise HTTPException(404,"Sandbox lead not found")
     workflow_id=uuid4()
@@ -229,7 +230,7 @@ def create_lead_update_workflow(db: Session, owner: UUID, lead_id: UUID, notes: 
         conversation=Conversation(user_id=owner,title="Sandbox CRM update",status="open"); db.add(conversation); db.flush()
         task=Task(conversation_id=conversation.id,title="Sandbox CRM update",description="Update sandbox CRM notes",status="awaiting_approval",priority="normal"); db.add(task); db.flush()
         approval=Approval(task_id=task.id,action_type=UPDATE_LEAD.name,action_payload=action,status="pending"); db.add(approval); db.flush()
-        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective="Update sandbox CRM notes",status="awaiting_approval",plan=state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
+        workflow=SandboxWorkflow(id=workflow_id,user_id=owner,task_id=task.id,approval_id=approval.id,objective="Update sandbox CRM notes",status="awaiting_approval",plan=[{**state["plan"][0],"proposal_context":proposal_context},*state["plan"][1:]] if proposal_context else state["plan"],action_hash=action_digest(action),approval_expires_at=datetime.now(timezone.utc)+timedelta(hours=24))
         workflow.idempotency_key=idempotency_key; workflow.request_hash=request_hash
         db.add(workflow); db.commit(); db.refresh(workflow); return workflow
     except Exception as exc:

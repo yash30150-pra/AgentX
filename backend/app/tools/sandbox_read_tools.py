@@ -17,9 +17,9 @@ class SandboxRead(Tool):
 
 class ListSandboxLeads(SandboxRead):
     name='list_sandbox_leads';description='Read owned sandbox CRM leads';model=SandboxLead
-    def serialize(self,row):return {'id':str(row.id),'company':row.company,'notes':row.notes[:2000],'notes_truncated':len(row.notes)>2000}
+    def serialize(self,row):return {'id':str(row.id),'updated_at':row.updated_at.isoformat(),'company':row.company,'notes':row.notes[:2000],'notes_truncated':len(row.notes)>2000}
 
 
 class ListOpenSupportTickets(SandboxRead):
     name='list_open_support_tickets';description='Read owned open sandbox support tickets';model=SandboxTicket
-    def serialize(self,row):return {'id':str(row.id),'title':row.title,'description':row.description[:2000],'description_truncated':len(row.description)>2000,'priority':row.priority,'status':row.status}
+    def serialize(self,row):return {'id':str(row.id),'updated_at':row.updated_at.isoformat(),'title':row.title,'description':row.description[:2000],'description_truncated':len(row.description)>2000,'priority':row.priority,'status':row.status}

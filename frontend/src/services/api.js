@@ -45,6 +45,12 @@ export const getActivity = () => fetchJson('/activity')
 export const getConversations = () => fetchJson('/conversations')
 export const getConversationDetails = id => fetchJson(`/conversations/${encodeURIComponent(id)}`)
 export const getTaskProgress = id => fetchJson(`/agent/tasks/${encodeURIComponent(id)}`)
+export const getWorkspaceProposals = id => fetchJson(`/agent/tasks/${encodeURIComponent(id)}/proposals`)
+export async function createWorkspaceProposal(id,payload,key) {
+  const response=await authorizedFetch(`/agent/tasks/${encodeURIComponent(id)}/proposals`,{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify(payload)})
+  if(!response.ok)throw new Error('Proposal unavailable. Check evidence freshness, access and sandbox configuration.')
+  return response.json()
+}
 export async function getConversationMessages(id) {
   const messages=[]
   for(let offset=0;offset<1000;offset+=100) {

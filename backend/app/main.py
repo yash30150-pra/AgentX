@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import activity, agents, ai, approvals, agent, conversations, documents, health, sandbox_workflows, sandbox_leads, sandbox_tickets, sandbox_queue, research, provider_records
+from app.api.routes import activity, agents, ai, approvals, agent, conversations, documents, health, sandbox_workflows, sandbox_leads, sandbox_tickets, sandbox_queue, research, provider_records, workspace_actions
 from app.core.config import get_settings
 from app.core.request_logging import RequestLoggingMiddleware
 from app.core.authentication import get_authenticated_identity
@@ -37,3 +37,5 @@ app.include_router(sandbox_tickets.router, prefix=settings.api_v1_prefix, depend
 app.include_router(sandbox_queue.router, prefix=settings.api_v1_prefix, dependencies=[Depends(get_authenticated_identity)])
 app.include_router(research.router, prefix=settings.api_v1_prefix, dependencies=[Depends(get_authenticated_identity)])
 app.include_router(provider_records.router, prefix=settings.api_v1_prefix, dependencies=[Depends(get_authenticated_identity)])
+
+app.include_router(workspace_actions.router,prefix=settings.api_v1_prefix,dependencies=[Depends(get_authenticated_identity)])

@@ -1,5 +1,6 @@
 """Validated sandbox tool definitions; live providers are never called here."""
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
@@ -10,6 +11,13 @@ from app.models import SandboxEmailDraft, SandboxLead, SandboxOutbox, SandboxTic
 
 class DuplicateSandboxLeadError(ValueError):
     """An owner already has a sandbox lead with this normalized company name."""
+
+
+def same_record_version(actual,expected):
+    try:
+        parsed=datetime.fromisoformat(expected)
+        return parsed.tzinfo is not None and actual.tzinfo is not None and parsed==actual
+    except (ValueError,TypeError):return False
 
 
 class CreateLeadInput(BaseModel):
@@ -161,7 +169,7 @@ def execute_tool(db: Session, *, name: str, mode: str, permissions: frozenset[st
         if data.mode != "SANDBOX" or data.status != expected_result or data.expected_status not in {"open","escalated"}: raise ValueError("Invalid execution mode or ticket state")
         UUID(data.operation_id)
         ticket=db.query(SandboxTicket).filter_by(id=UUID(data.ticket_id),user_id=owner).with_for_update().one_or_none()
-        if ticket is None or ticket.status != data.expected_status or ticket.updated_at.isoformat() != data.expected_updated_at:
+        if ticket is None or ticket.status != data.expected_status or not same_record_version(ticket.updated_at,data.expected_updated_at):
             raise ValueError("Ticket no longer matches the approved action")
         db.execute(text("SET LOCAL statement_timeout = '5000ms'"))
         ticket.status=data.status; ticket.response=data.response; db.flush(); db.refresh(ticket)
@@ -171,7 +179,7 @@ def execute_tool(db: Session, *, name: str, mode: str, permissions: frozenset[st
         if data.mode != "SANDBOX": raise ValueError("Invalid execution mode")
         UUID(data.operation_id)
         lead=db.query(SandboxLead).filter_by(id=UUID(data.lead_id),user_id=owner).with_for_update().one_or_none()
-        if lead is None or lead.updated_at.isoformat() != data.expected_updated_at:
+        if lead is None or not same_record_version(lead.updated_at,data.expected_updated_at):
             raise ValueError("Lead no longer matches the approved action")
         db.execute(text("SET LOCAL statement_timeout = '5000ms'"))
         lead.notes=data.notes; db.flush(); db.refresh(lead)

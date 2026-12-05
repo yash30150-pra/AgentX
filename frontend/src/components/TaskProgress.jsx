@@ -3,6 +3,7 @@ import { getConversationTasks, reconcileTask } from '../services/api'
 import { watchTaskProgress } from '../services/taskPolling'
 import { taskProgress } from '../services/taskProgress'
 import SafeMarkdown from './SafeMarkdown'
+import WorkspaceActions from './WorkspaceActions'
 
 export default function TaskProgress({conversationId,executing,presentedResponses=[]}) {
   const [tasks,setTasks]=useState([])
@@ -32,6 +33,7 @@ export default function TaskProgress({conversationId,executing,presentedResponse
 }
 
 export function TaskProgressRow({task,action,reconcile,showFinal=true}) {
+  const [actionsOpen,setActionsOpen]=useState(false)
   const state=task.result || {}, {plan,results,counts,processed}=taskProgress(task)
   return <article className="rounded bg-slate-900 p-3 text-sm">
     <p>{task.title} — {task.status}</p><p className="text-xs text-slate-400">Task {task.id}</p>
@@ -44,6 +46,7 @@ export function TaskProgressRow({task,action,reconcile,showFinal=true}) {
     })}</ol></>}
     {state.error && <p className="mt-2 whitespace-pre-wrap">{state.error}</p>}
     {!state.error && showFinal && state.response && <SafeMarkdown text={state.response}/>}
+    {task.status==='completed' && results.some(step=>step.output?.mode==='SANDBOX' && step.output.records?.length) && <><button type="button" onClick={()=>setActionsOpen(value=>!value)} className="mt-3 text-blue-300">{actionsOpen?'Close sandbox proposals':'Propose a sandbox action from this evidence'}</button>{actionsOpen && <WorkspaceActions task={task}/>}</>}
     {task.status==='running' && <button type="button" disabled={action!==null} onClick={()=>reconcile(task.id)} className="mt-2 text-amber-300">Check interrupted execution</button>}
   </article>
 
