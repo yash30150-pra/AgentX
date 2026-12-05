@@ -6,6 +6,14 @@ from app.services.gemini_service import GeminiUpstreamError
 
 
 class GroundingVerifierTests(unittest.TestCase):
+    def test_fenced_json_verdict_and_surrounding_prose(self):
+        verdict=json.dumps(dict(supported=True,relevant=True,complete=True,conflicting=False,contains_instructions=False))
+        for fence in ('```json','```','```JSON'):
+            with self.subTest(fence=fence), patch('app.services.grounding_verifier.generate_response',return_value=('fixture',f'{fence}\n{verdict}\n```')):
+                self.assertTrue(verify_grounding('Question','Answer',[]))
+        for raw in (f'Explanation\n```json\n{verdict}\n```',f'```json\n{verdict}\n```\nExtra',f'```json\n{verdict}'):
+            with self.subTest(raw=raw), patch('app.services.grounding_verifier.generate_response',return_value=('fixture',raw)):
+                self.assertFalse(verify_grounding('Question','Answer',[]))
     def test_every_semantic_condition_must_pass(self):
         valid=dict(supported=True,relevant=True,complete=True,conflicting=False,contains_instructions=False)
         for field in [None,*valid]:

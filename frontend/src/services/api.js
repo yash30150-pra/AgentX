@@ -14,6 +14,16 @@ async function fetchJson(path) {
   return response.json()
 }
 
+export async function researchWeb(query, credential) {
+  const response = await authorizedFetch('/research/search', {
+    method: 'POST', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-AgentX-Tavily-Key': credential },
+    body: JSON.stringify({ query, max_results: 3, confirm_external_transmission: true }),
+  })
+  if (!response.ok) throw new Error('Research unavailable')
+  return response.json()
+}
+
 export async function lookupProviderRecord(provider, record_id, credential) {
   if (!['hubspot', 'resend'].includes(provider)) throw new Error('Unsupported provider')
   const response = await authorizedFetch(`/providers/${provider}/lookup`, {

@@ -6,6 +6,14 @@ Permanent task specification: `PROJECT_COMPLETION_MISSION.md`. The latest entry 
 
 ## Latest mission continuation
 
+### 2026-12-05 Tavily Workspace interface and grounding evidence
+
+- User-reported live backend verification succeeded with authentication HTTP 200, research HTTP 200, provider tavily, mode LIVE_READ_ONLY and three real web sources. Official-source preference remains a quality limitation. This verification was supplied by the user and was not repeated in this change.
+- The saved deliverables/GROUNDING_EVALUATION.json now records a completed seven-case live semantic-review evaluation. All seven matched their expected verdicts, with zero unsafe acceptances across five negative cases and two accepted supported cases. This supersedes the interrupted evaluation below. It measures the semantic reviewer on a small synthetic set, not end-to-end retrieval accuracy or general prompt-injection resistance. Knowledge chat remains disabled.
+- Added Web Research within AI Workspace using the authenticated research endpoint. Query and masked request-only key require explicit consent. The key clears before the request and is never persisted. Results render escaped titles/excerpts, safe HTTP(S) links and an untrusted-evidence notice. Loading, empty and sanitized error states are present. Official-source preference is disclosed.
+- Targeted verification passed three frontend research tests (consent, credential clearing on success/failure, safe URLs and rendered interface), three grounding verifier tests including strict fenced-JSON regression, and the frontend production build. No new dependencies, provider requests, migrations or external mutations were needed. The historical 240-test full-suite evidence is retained.
+
+
 ### Consolidated Phase 3 verification
 
 - Real isolated PostgreSQL lock-contention verification passed. A second connection held a checkpoint write lock, cleanup failed with PostgreSQL lock-not-available (55P03), retained the checkpoint, and worked after lock release. Only synthetic checkpoint rows were removed by fixture cleanup.
