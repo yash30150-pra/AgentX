@@ -4,13 +4,13 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000
 async function authorizedFetch(path, options = {}) {
   if (!supabase) throw new Error('Authentication is not configured')
   const { data, error } = await supabase.auth.getSession()
-  if (error || !data.session?.access_token) throw new Error('Please sign in again')
+  if (error || !data.session?.access_token) throw Object.assign(new Error('Please sign in again'),{status:401})
   return fetch(`${API_BASE_URL}${path}`, { ...options, headers: { ...options.headers, Authorization: `Bearer ${data.session.access_token}` } })
 }
 
 async function fetchJson(path) {
   const response = await authorizedFetch(path)
-  if (!response.ok) throw new Error(`Request failed (${response.status})`)
+  if (!response.ok) {const error=new Error('Request unavailable');error.status=response.status;throw error}
   return response.json()
 }
 
@@ -43,7 +43,17 @@ export const getTasks = () => fetchJson('/agent/tasks')
 export const getApprovals = () => fetchJson('/approvals')
 export const getActivity = () => fetchJson('/activity')
 export const getConversations = () => fetchJson('/conversations')
-export const getConversationMessages = id => fetchJson(`/conversations/${encodeURIComponent(id)}/messages`)
+export const getConversationDetails = id => fetchJson(`/conversations/${encodeURIComponent(id)}`)
+export const getTaskProgress = id => fetchJson(`/agent/tasks/${encodeURIComponent(id)}`)
+export async function getConversationMessages(id) {
+  const messages=[]
+  for(let offset=0;offset<1000;offset+=100) {
+    const page=await fetchJson(`/conversations/${encodeURIComponent(id)}/messages?limit=100&offset=${offset}`)
+    messages.push(...page)
+    if(page.length<100)return messages
+  }
+  throw new Error('Conversation exceeds the supported history window')
+}
 export async function createWorkspaceConversation(title) {
   const response=await authorizedFetch('/conversations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.slice(0,250)})})
   if (!response.ok) throw new Error('Conversation unavailable')

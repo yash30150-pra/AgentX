@@ -21,6 +21,40 @@ from app.services.task_progress_service import TRACKING, owned_task, persist_pro
 
 @unittest.skipUnless(os.environ.get('AGENTX_ISOLATED_POSTGRES_TESTS')=='1','Requires isolated PostgreSQL')
 class TaskProgressIntegrationTests(unittest.TestCase):
+    def test_existing_adaptive_task_reopens_without_execution(self):
+        from uuid import UUID
+        identity=UUID('b2ab2783-c96e-432a-85d7-0d871a835fd1')
+        with self.factory() as db:
+            task=db.get(Task,identity)
+            if task is None:self.skipTest('Operator acceptance task is absent from this isolated database')
+            owner=db.get(Conversation,task.conversation_id).user_id
+            conversation_id=task.conversation_id
+            before=db.query(ToolExecution).filter_by(task_id=identity).count()
+        def user(authorization:str=Header(default='')):return SimpleNamespace(id=owner if authorization=='Bearer owner' else uuid4())
+        def session():
+            with self.factory() as db:yield db
+        for dependency in (get_authenticated_identity,get_current_user):app.dependency_overrides[dependency]=user
+        app.dependency_overrides[get_db_session]=session
+        try:
+            with TestClient(app) as client,patch('app.agents.planning.generate_response') as planning,patch('app.api.routes.agent.generate_response') as generation:
+                headers={'Authorization':'Bearer owner'}
+                self.assertEqual(client.get(f'/api/v1/conversations/{identity}',headers=headers).status_code,404)
+                for _ in range(2):
+                    restored=client.get(f'/api/v1/agent/tasks/{identity}',headers=headers)
+                    self.assertEqual(restored.status_code,200)
+                    self.assertEqual(restored.json()['conversation_id'],str(conversation_id))
+                    response=client.get(f'/api/v1/conversations/{conversation_id}/messages',headers=headers)
+                    self.assertEqual(response.status_code,200);self.assertEqual(response.headers['cache-control'],'no-store')
+                    self.assertEqual(len(response.json()),2)
+                    self.assertTrue(any(row['content']==restored.json()['result']['response'] for row in response.json()))
+                    tasks=client.get('/api/v1/agent/tasks',params={'conversation_id':str(conversation_id)},headers=headers).json()
+                    self.assertIn(str(identity),[row['id'] for row in tasks])
+                for path in (f'/api/v1/agent/tasks/{identity}',f'/api/v1/conversations/{conversation_id}',f'/api/v1/conversations/{conversation_id}/messages'):
+                    self.assertEqual(client.get(path,headers={'Authorization':'Bearer other'}).status_code,404)
+                planning.assert_not_called();generation.assert_not_called()
+            with self.factory() as db:self.assertEqual(db.query(ToolExecution).filter_by(task_id=identity).count(),before)
+        finally:
+            for dependency in (get_authenticated_identity,get_current_user,get_db_session):app.dependency_overrides.pop(dependency,None)
     def test_empty_ticket_read_skips_classification_and_preserves_review_progress(self):
         from app.api.routes.agent import chat
         from app.schemas import ChatRequest
