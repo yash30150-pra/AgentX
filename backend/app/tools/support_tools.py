@@ -12,4 +12,6 @@ class OwnedKnowledgeSearch(Tool):
 class ClassifySupportTicket(Tool):
  name="classify_support_ticket"; description="Classify support issue"
  def run(self,p):
-  text=p.get("message","").lower(); urgency="urgent" if any(x in text for x in ["refund","fraud","security","angry","outage"]) else "normal"; return {"category":"general", "urgency":urgency}
+  if 'records' in p:
+   return {"mode":"SANDBOX_DERIVED","method":"keyword_heuristic","provenance":p['provenance'],"classifications":[{"ticket_id":row['id'],**self.run({'message':row['description']})} for row in p['records']]}
+  text=p.get("message","").lower(); urgency="urgent" if any(x in text for x in ["refund","fraud","security","angry","outage"]) else "normal"; return {"mode":"USER_TEXT","category":"general", "urgency":urgency}

@@ -30,6 +30,7 @@ class PlanStep(BaseModel):
     description: str = Field(min_length=1, max_length=500)
     tool: ToolName | None = None
     depends_on: list[str] = Field(default_factory=list, max_length=10)
+    requires_records_from: list[str] = Field(default_factory=list,max_length=10)
 
 
 class ExecutionPlan(BaseModel):
@@ -41,6 +42,7 @@ class ExecutionPlan(BaseModel):
     @model_validator(mode="after")
     def validate_dependencies_and_tools(self) -> "ExecutionPlan":
         seen: set[str] = set()
+        sources=set()
         for step in self.steps:
             if step.step_id in seen:
                 raise PydanticCustomError('invalid_dependencies','Plan step identifiers must be unique')
@@ -48,7 +50,10 @@ class ExecutionPlan(BaseModel):
                 raise PydanticCustomError('unauthorized_tool','Tool is not allowed for this agent')
             if len(set(step.depends_on)) != len(step.depends_on) or any(dep not in seen for dep in step.depends_on):
                 raise PydanticCustomError('invalid_dependencies','Dependencies must refer to distinct earlier steps')
+            if len(set(step.requires_records_from))!=len(step.requires_records_from) or any(key not in step.depends_on or key not in sources for key in step.requires_records_from):
+                raise PydanticCustomError('invalid_dependencies','Record requirements must name earlier read steps in depends_on')
             seen.add(step.step_id)
+            if step.tool in {'list_sandbox_leads','list_open_support_tickets'}:sources.add(step.step_id)
         return self
 
 
@@ -72,6 +77,10 @@ def propose_plan(objective: str, *, max_steps: int = 10, history: list[dict[str,
         "Agents: supervisor, sales, support. Sales tools: search_leads, qualify_lead, "
         "create_sales_draft, list_sandbox_leads. Support tools: classify_support_ticket, list_open_support_tickets. "
         "Use list_sandbox_leads and list_open_support_tickets to analyze available owned sandbox records. "
+        "search_leads returns MOCK data and cannot research sandbox leads. Avoid it for sandbox analysis. "
+        "Classification must depend on list_open_support_tickets; qualification and drafts must depend on list_sandbox_leads. "
+        "Optional requires_records_from names direct read dependencies whose empty results should skip this step. "
+        "A tool-free supervisor review is review_only; final synthesis is generated after execution from actual evidence. "
         "Respect explicit prohibitions. Reading and preparing strategy do not request mutations. "
         "Supervisor has no tools. Dependencies may refer only to earlier steps. "
         f"Use at most {max_steps} steps. This is a proposal, not permission to execute. "

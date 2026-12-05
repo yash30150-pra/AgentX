@@ -26,6 +26,8 @@ class PlannedProgressTests(unittest.TestCase):
             _,results,_=run_chat_plan(db,task,'Review lead',10)
         self.assertEqual(len(calls),1)
         self.assertEqual(results[0]['status'],'failed')
+        self.assertEqual(results[1]['status'],'skipped')
+        self.assertEqual(results[1]['skip_reason'],'dependency_unavailable')
         self.assertEqual(snapshots[-1]['execution_status'],'failed')
         self.assertEqual(snapshots[0]['execution_status'],'validating')
         self.assertEqual(snapshots[-1]['tools'],results)

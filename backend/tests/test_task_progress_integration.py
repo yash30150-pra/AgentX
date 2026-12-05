@@ -21,6 +21,33 @@ from app.services.task_progress_service import TRACKING, owned_task, persist_pro
 
 @unittest.skipUnless(os.environ.get('AGENTX_ISOLATED_POSTGRES_TESTS')=='1','Requires isolated PostgreSQL')
 class TaskProgressIntegrationTests(unittest.TestCase):
+    def test_empty_ticket_read_skips_classification_and_preserves_review_progress(self):
+        from app.api.routes.agent import chat
+        from app.schemas import ChatRequest
+        from app.core.config import get_settings
+        from app.models import SandboxTicket
+        settings=get_settings().model_copy(update={'sandbox_workflows_enabled':True})
+        objective='Review sandbox tickets'
+        plan={'objective':objective,'steps':[
+            {'step_id':'tickets','agent':'support','description':'Read tickets','tool':'list_open_support_tickets'},
+            {'step_id':'classify','agent':'support','description':'Classify owned tickets','tool':'classify_support_ticket','depends_on':['tickets'],'requires_records_from':['tickets']},
+            {'step_id':'review','agent':'supervisor','description':'Review evidence','depends_on':['classify']}]}
+        for has_ticket in (False,True):
+            with self.subTest(has_ticket=has_ticket),self.factory() as db:
+                owner=User(name='Conditional fixture',email=f'{uuid4()}@example.test');db.add(owner);db.flush()
+                if has_ticket:db.add(SandboxTicket(user_id=owner.id,title='Synthetic outage',description='Service outage',category='general',priority='urgent',status='open'))
+                db.commit()
+                with patch('app.tools.sandbox_read_tools.get_settings',return_value=settings),patch('app.agents.planning.generate_response',return_value=('fixture',json.dumps(plan))),patch('app.api.routes.agent.generate_response',return_value=('fixture','Synthetic evidence summary')):
+                    result=chat(ChatRequest(message=objective,plan_with_gemini=True),db,owner)
+                self.assertEqual(result.status,'completed')
+                task=db.get(Task,result.task_id);rows=task.result['tools']
+                self.assertEqual(rows[1]['status'],'completed' if has_ticket else 'skipped')
+                self.assertEqual(rows[2]['status'],'review_only')
+                executions=db.query(ToolExecution).filter_by(task_id=task.id,tool_name='classify_support_ticket').all()
+                self.assertEqual(len(executions),int(has_ticket))
+                if has_ticket:
+                    self.assertEqual(executions[0].output_data['classifications'][0]['ticket_id'],str(db.query(SandboxTicket).filter_by(user_id=owner.id).one().id))
+                else:self.assertEqual(rows[1]['skip_reason'],'required_records_absent')
     def test_reported_read_analysis_uses_owned_sandbox_records_without_approval(self):
         from app.api.routes.agent import chat
         from app.schemas import ChatRequest

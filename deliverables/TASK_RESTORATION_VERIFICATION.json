@@ -1,0 +1,35 @@
+{
+  "scope": "Read-only isolated PostgreSQL and owner-filtered route reload, without browser authentication or generation",
+  "tasks": [
+    {
+      "task_id": "93742041-f5fa-4948-b052-e171e7a264a2",
+      "found": true,
+      "status": "completed",
+      "same_task_reloaded": true,
+      "conversation_reopened": true,
+      "matching_assistant_messages": 1,
+      "step_statuses": [
+        "completed",
+        "completed",
+        "completed",
+        "completed",
+        "review_only"
+      ]
+    },
+    {
+      "task_id": "debeb6d0-75d2-4507-b415-0840dd251298",
+      "found": true,
+      "status": "completed",
+      "same_task_reloaded": true,
+      "conversation_reopened": true,
+      "matching_assistant_messages": 1,
+      "step_statuses": [
+        "completed",
+        "completed",
+        "completed",
+        "completed",
+        "review_only"
+      ]
+    }
+  ]
+}

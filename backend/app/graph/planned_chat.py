@@ -6,6 +6,7 @@ from app.agents.planning import propose_plan
 from app.services.agent_service import by_type
 from app.tools.registry import get_tool
 from app.services.task_progress_service import persist_progress
+from app.graph.evidence import evidence_inputs
 
 
 class Progress(TypedDict):
@@ -52,21 +53,24 @@ def run_chat_plan(db, task, objective, max_steps, history=None):
         results = dict(state["results"])
         step = plan.steps[len(results)]
         persist_progress(db,task,{**tracking,"planning":summary,"tools":list(results.values()),"execution_status":"running","active_step":step.step_id})
-        result = {"step_id": step.step_id, "agent": step.agent, "tool_name": step.tool}
-        if step.step_id in workers:
+        result = {"step_id": step.step_id, "agent": step.agent, "tool_name": step.tool,'depends_on':step.depends_on}
+        evidence,skip_reason=evidence_inputs(step,results)
+        if skip_reason:
+            result.update(status='skipped',skip_reason=skip_reason,output={})
+        elif step.step_id in workers:
             tool, agent_id = workers[step.step_id]
             inputs = {key: results[key]["output"] for key in step.depends_on}
-            output = tool.execute(db, agent_id, task.id, {"message": objective, "topic": objective, "dependencies": inputs})
+            output = tool.execute(db, agent_id, task.id, {"message": objective, "topic": objective, "dependencies": inputs,**evidence})
             result.update(output=output, status="failed" if output.get("status") == "error" else "completed")
         else:
             result.update(output={}, status="review_only")
         results[step.step_id] = result
-        persist_progress(db,task,{**tracking,"planning":summary,"tools":list(results.values()),"execution_status":"failed" if result['status']=='failed' else 'running'})
+        persist_progress(db,task,{**tracking,"planning":summary,"tools":list(results.values()),"execution_status":"failed" if any(row['status']=='failed' for row in results.values()) else 'running'})
         return {"results": results}
 
     def next_step(state):
         results = state["results"]
-        if len(results) == len(plan.steps) or any(row["status"] == "failed" for row in results.values()):
+        if len(results) == len(plan.steps):
             return END
         return "specialist"
 

@@ -152,3 +152,10 @@ Workspace task progress
 The Workspace creates its conversation before sending chat, then reads persisted task progress while execution runs. It checks every two seconds for up to 150 reads, with a ten-second timeout per read. Refresh progress restarts checks after a pause or network error. Reopening a conversation loads its newest 20 tasks.
 
 Authenticated task routes include GET /api/v1/agent/tasks?conversation_id=UUID, GET /api/v1/agent/tasks/{task_id}, and POST /api/v1/agent/tasks/{task_id}/reconcile. Every route verifies application-user ownership. Reconciliation uses the executing request's PostgreSQL advisory lock to reject active work. Tracked abandoned tasks become interrupted and retain their partial results. Legacy tasks require manual review. Reconciliation never replays a tool. Planned chat reserves an additional PostgreSQL connection throughout its synchronous request, including final summarization.
+
+
+Evidence-aware Workspace execution
+
+Record-based specialist steps require matching owned sandbox-read dependencies. Empty or unavailable required records create a persisted skipped step with a reason. The planner can declare requires_records_from for direct read dependencies. The executor also enforces record-source requirements for ticket classification, lead qualification and drafting, independently of model output. Supervisor review may consider partial or empty evidence, while skipped tools produce no execution record. Progress shows processed, completed, skipped, failed and review-only counts separately.
+
+Sandbox-derived analysis carries source record IDs. Mock CRM search remains labeled MOCK and cannot act as a sandbox record source. Classification is a keyword heuristic and qualification may report insufficient evidence. The Workspace supports safe Markdown headings, lists, emphasis, HTTP(S) links, tables, quotes and fenced code. HTML and remote images remain escaped text. Final answers appear in the conversation, with a saved-task fallback when the corresponding message is absent from loaded history.
