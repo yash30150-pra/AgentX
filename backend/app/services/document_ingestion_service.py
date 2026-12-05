@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.models import Document, User
-from app.services.file_validation_service import UploadReader, validated_pdf_upload
+from app.services.file_validation_service import UploadReader, validated_document_upload
 from app.services.supabase_storage_service import SupabaseStorageError, SupabaseStorageService
 
 logger = logging.getLogger(__name__)
@@ -46,13 +46,13 @@ async def ingest_pdf_upload(
     storage: StorageOperations | None = None,
     settings: Settings | None = None,
 ) -> Document:
-    """Validate, store, and persist a PDF without leaving partial records."""
+    """Validate, store and persist a supported document with compensating cleanup."""
     settings = settings or get_settings()
     _ensure_clean_session(db)
     if db.get(User, user_id) is None:
         raise DocumentIngestionError("user_not_found", "User not found.")
 
-    async with validated_pdf_upload(
+    async with validated_document_upload(
         upload,
         max_bytes=settings.document_max_upload_bytes,
         chunk_bytes=settings.document_upload_chunk_bytes,
@@ -62,7 +62,8 @@ async def ingest_pdf_upload(
             raise DuplicateDocumentError(existing.id)
 
         document_id = uuid.uuid4()
-        object_key = f"users/{user_id}/documents/{document_id}/source.pdf"
+        extension = validated.temporary_path.suffix
+        object_key = f"users/{user_id}/documents/{document_id}/source{extension}"
         storage_service = storage or SupabaseStorageService.from_settings(settings)
 
         try:

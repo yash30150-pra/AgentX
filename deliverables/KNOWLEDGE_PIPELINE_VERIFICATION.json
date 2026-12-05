@@ -1,0 +1,14 @@
+{
+  "scope": "Synthetic TXT ingestion to grounded answer; isolated PostgreSQL, local fixture storage, genuine Gemini embedding/generation/review. No browser or Supabase Storage claim.",
+  "generation_model": "gemini-flash-lite-latest",
+  "embedding_model": "gemini-embedding-2",
+  "semantic_review_enabled": true,
+  "document_id": "4e1c1d39-2c77-4879-b1ef-b26abfbaed94",
+  "processing_status": "ready",
+  "chunk_count": 1,
+  "dimensions": 768,
+  "answer_status": "answered",
+  "source_count": 1,
+  "source_document_matches": true,
+  "status": "passed"
+}

@@ -36,6 +36,15 @@ class FakeModels:
 
 
 class EmbeddingServiceTests(unittest.TestCase):
+    def test_owned_sdk_clients_close_after_success_and_validation_failure(self):
+        for invalid in (False,True):
+            response=SimpleNamespace(embeddings=None if invalid else [SimpleNamespace(values=vector())])
+            client=SimpleNamespace(models=FakeModels([response]),close=Mock())
+            with patch.object(embedding_service.genai,'Client',return_value=client):
+                if invalid:
+                    with self.assertRaises(embedding_service.EmbeddingValidationError):embedding_service.generate_query_embedding('Synthetic question',settings=self.settings)
+                else:embedding_service.generate_query_embedding('Synthetic question',settings=self.settings)
+            client.close.assert_called_once()
     def setUp(self):
         self.settings = SimpleNamespace(
             gemini_api_key="not-for-logs",

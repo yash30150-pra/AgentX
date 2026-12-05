@@ -25,13 +25,13 @@ def chat(data:ChatRequest,db:Session=Depends(get_db_session),user=Depends(get_cu
  if data.conversation_id and convo is None: raise HTTPException(404,"Conversation not found")
  if data.use_knowledge and not get_settings().knowledge_chat_enabled: raise HTTPException(503,"Document knowledge chat is not enabled.")
  if data.use_knowledge and data.plan_with_gemini: raise HTTPException(422,"Choose either document knowledge or specialist planning.")
- agent_service.ensure_default_agents(db); state=workflow.invoke({"message":data.message,"iterations":0}); route="support" if data.use_knowledge else "supervisor" if data.plan_with_gemini else state["route"]; agent=agent_service.by_type(db,route)
+ agent_service.ensure_default_agents(db); state=workflow.invoke({"message":data.message,"iterations":0}); route="supervisor" if data.plan_with_gemini else state["route"]; agent=agent_service.by_type(db,route)
  if not convo: convo=conversation_service.create(db,data.message[:80],user.id,agent.id)
  history=conversation_service.generation_history(db,convo.id,user.id) if data.conversation_id and not data.use_knowledge else []
  conversation_service.message(db,convo.id,"user",data.message,{"ordinary_chat":not data.use_knowledge}); task=task_service.create(db,agent.id,convo.id,f"{route.title()} request",data.message); plan=state["result"]; approval=None
  with execution_guard(db,task) if data.plan_with_gemini else nullcontext():
   steps=[]
-  if requests_mutation(data.message): approval=create_approval(db,task.id,"external_action",{"requested_text":data.message}); task.status="awaiting_approval"; db.commit(); result={"response":"Action is queued for human approval and has not been executed.","tools":[]}
+  if not data.use_knowledge and requests_mutation(data.message): approval=create_approval(db,task.id,"external_action",{"requested_text":data.message}); task.status="awaiting_approval"; db.commit(); result={"response":"Action is queued for human approval and has not been executed.","tools":[]}
   elif data.use_knowledge:
    output=OwnedKnowledgeSearch(db,user.id).execute(db,agent.id,task.id,{"message":data.message})
    if output.get("status")=="error":

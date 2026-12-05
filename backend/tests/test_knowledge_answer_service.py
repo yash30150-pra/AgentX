@@ -22,6 +22,8 @@ class KnowledgeAnswerTests(unittest.TestCase):
         self.assertEqual(result.status,'insufficient_evidence')
         review.assert_called_once()
     def setUp(self):
+        check=patch('app.services.knowledge_answer_service.sources_still_authorized',return_value=True)
+        check.start();self.addCleanup(check.stop)
         self.owner, self.document = uuid4(), uuid4()
         self.chunk = RetrievedChunk(self.document, "handbook.pdf", 2, "Returns are accepted within 30 days.", {"page": 3}, 0.1)
 

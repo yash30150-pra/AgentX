@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import os
 import tempfile
+import codecs
+import zipfile
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -125,3 +127,54 @@ async def validated_pdf_upload(
         yield result
     finally:
         result.cleanup()
+
+
+DOCUMENT_MIMES={
+    'txt':'text/plain','csv':'text/csv',
+    'docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
+
+@asynccontextmanager
+async def validated_document_upload(upload:UploadReader,*,max_bytes:int,chunk_bytes:int):
+    filename=safe_display_filename(upload.filename)
+    extension=Path(filename).suffix.lower().lstrip('.')
+    if extension=='pdf':
+        async with validated_pdf_upload(upload,max_bytes=max_bytes,chunk_bytes=chunk_bytes) as result:yield result
+        return
+    mime=(upload.content_type or '').lower().split(';',1)[0].strip()
+    if extension not in DOCUMENT_MIMES:
+        raise FileValidationError('unsupported_file_type','Supported documents are PDF, DOCX, TXT, CSV and XLSX.')
+    allowed={DOCUMENT_MIMES[extension]}
+    if extension=='csv':allowed.update({'application/csv','text/plain','application/vnd.ms-excel'})
+    if mime not in allowed:raise FileValidationError('invalid_content_type','The declared content type does not match the format.')
+    mime=DOCUMENT_MIMES[extension]
+    path=None;digest=hashlib.sha256();size=0
+    decoder=codecs.getincrementaldecoder('utf-8-sig')('strict') if extension in {'txt','csv'} else None
+    try:
+        with tempfile.NamedTemporaryFile(prefix='edith-upload-',suffix='.'+extension,delete=False) as handle:
+            path=Path(handle.name)
+            while block:=await upload.read(chunk_bytes):
+                size+=len(block)
+                if size>max_bytes:raise FileValidationError('file_too_large','The uploaded file exceeds the maximum allowed size.')
+                if decoder:
+                    if b'\x00' in block:raise FileValidationError('invalid_file_signature','Text documents must contain UTF-8 text.')
+                    decoder.decode(block)
+                digest.update(block);handle.write(block)
+            if decoder:decoder.decode(b'',final=True)
+        if not size:raise FileValidationError('invalid_file_signature','The document is empty.')
+        if extension in {'docx','xlsx'}:
+            required='word/document.xml' if extension=='docx' else 'xl/workbook.xml'
+            with zipfile.ZipFile(path) as archive:
+                entries=archive.infolist();names={entry.filename for entry in entries}
+                if len(entries)>2048 or sum(entry.file_size for entry in entries)>50*1024*1024 or any(entry.flag_bits&1 or 'vbaproject' in entry.filename.lower() for entry in entries) or required not in names or '[Content_Types].xml' not in names:
+                    raise FileValidationError('invalid_file_signature','The Office document is unsupported or exceeds safe limits.')
+        else:
+            with path.open('rb') as handle:
+                if handle.read(5).startswith((b'%PDF-',b'PK\x03\x04')):raise FileValidationError('invalid_file_signature','The file does not match the declared text format.')
+        yield ValidatedUpload(path,filename,mime,size,digest.hexdigest())
+    except (UnicodeError,zipfile.BadZipFile):
+        raise FileValidationError('invalid_file_signature','The document does not match its declared format.') from None
+    finally:
+        if path is not None:path.unlink(missing_ok=True)

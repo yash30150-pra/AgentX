@@ -81,22 +81,26 @@ def generate_chunk_embeddings(
         _log_provider_failure(exc, operation="client_initialization", attempt=0)
         raise EmbeddingConfigurationError("embedding_client_unavailable", "Embedding service configuration is unavailable.") from exc
 
-    results: list[ChunkEmbedding] = []
-    batch_size = settings.embedding_batch_size
-    for batch_start in range(0, len(chunks), batch_size):
-        batch = chunks[batch_start : batch_start + batch_size]
-        response = _embed_batch_with_retries(embedding_client, batch, settings, sleep)
-        vectors = _extract_vectors(response, expected_count=len(batch), dimensions=settings.gemini_embedding_dimensions)
-        results.extend(
-            ChunkEmbedding(
-                chunk_index=chunk.chunk_index,
-                embedding=vector,
-                embedding_dimensions=settings.gemini_embedding_dimensions,
-                embedding_model=settings.gemini_embedding_model,
+    try:
+        results: list[ChunkEmbedding] = []
+        batch_size = settings.embedding_batch_size
+        for batch_start in range(0, len(chunks), batch_size):
+            batch = chunks[batch_start : batch_start + batch_size]
+            response = _embed_batch_with_retries(embedding_client, batch, settings, sleep)
+            vectors = _extract_vectors(response, expected_count=len(batch), dimensions=settings.gemini_embedding_dimensions)
+            results.extend(
+                ChunkEmbedding(
+                    chunk_index=chunk.chunk_index,
+                    embedding=vector,
+                    embedding_dimensions=settings.gemini_embedding_dimensions,
+                    embedding_model=settings.gemini_embedding_model,
+                )
+                for chunk, vector in zip(batch, vectors, strict=True)
             )
-            for chunk, vector in zip(batch, vectors, strict=True)
-        )
-    return results
+        return results
+
+    finally:
+        if client is None: _close_client(embedding_client)
 
 
 def _validate_settings(settings: Settings) -> None:
@@ -168,9 +172,13 @@ def generate_query_embedding(
     except Exception as exc:
         _log_provider_failure(exc, operation="client_initialization", attempt=0)
         raise EmbeddingConfigurationError("embedding_client_unavailable", "Embedding service configuration is unavailable.") from exc
-    chunk = DocumentTextChunk(chunk_index=0, text=query, source_metadata={}, character_count=len(query))
-    response = _embed_batch_with_retries(embedding_client, [chunk], settings, sleep, query_mode=True)
-    return _extract_vectors(response, expected_count=1, dimensions=settings.gemini_embedding_dimensions)[0]
+    try:
+        chunk = DocumentTextChunk(chunk_index=0, text=query, source_metadata={}, character_count=len(query))
+        response = _embed_batch_with_retries(embedding_client, [chunk], settings, sleep, query_mode=True)
+        return _extract_vectors(response, expected_count=1, dimensions=settings.gemini_embedding_dimensions)[0]
+
+    finally:
+        if client is None: _close_client(embedding_client)
 
 
 def _extract_vectors(response: object, *, expected_count: int, dimensions: int) -> list[list[float]]:
@@ -203,3 +211,10 @@ def _log_provider_failure(error: Exception, *, operation: str, attempt: int, ret
     # Diagnostics contain provider categories/codes only; never the source
     # text, request headers, key, or raw provider response body.
     logger.warning("gemini_embedding_failure", extra={"embedding_failure": details})
+
+
+def _close_client(client):
+    try:
+        client.close()
+    except Exception:
+        logger.warning('gemini_embedding_client_close_failed')

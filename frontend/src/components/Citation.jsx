@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { getChunkSource } from '../services/api'
 
+export function sourceLocations(metadata={}) {
+  const sources=Array.isArray(metadata?.sources)?metadata.sources:[metadata || {}]
+  return [...new Set(sources.filter(source=>source && typeof source==='object').map(source=>{
+    const labels=[]
+    if(Number.isInteger(source.page_number))labels.push(`page ${source.page_number}`)
+    if(Number.isInteger(source.paragraph_number))labels.push(`paragraph ${source.paragraph_number}`)
+    if(typeof source.sheet_name==='string')labels.push(source.sheet_name.slice(0,100))
+    if(Number.isInteger(source.row_number))labels.push(`row ${source.row_number}`)
+    if(Number.isInteger(source.character_start))labels.push(`character ${source.character_start}`)
+    return labels.join(', ')
+  }).filter(Boolean))].slice(0,6).join(' · ')
+}
+
 export default function Citation({ source }) {
   const [content, setContent] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -18,7 +31,7 @@ export default function Citation({ source }) {
   return <li>
     <button type="button" disabled={busy} aria-expanded={content !== null} onClick={toggle} className="text-blue-300 underline">
       {source.document_name} · chunk {source.chunk_index}
-      {source.source_metadata?.page_number && ` · page ${source.source_metadata.page_number}`}
+      {sourceLocations(source.source_metadata) && ` · ${sourceLocations(source.source_metadata)}`}
     </button>
     {source.segment_indexes?.length > 0 && <span> · excerpts {source.segment_indexes.map(i => i + 1).join(', ')}</span>}
     {busy && <span role="status"> Loading source…</span>}

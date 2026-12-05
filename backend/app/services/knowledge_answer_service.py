@@ -15,7 +15,7 @@ from app.core.config import get_settings
 from app.services.embedding_service import generate_query_embedding
 from app.services.gemini_service import generate_response
 from app.services.knowledge_context_service import build_knowledge_context
-from app.services.knowledge_retrieval_service import search_owned_chunks
+from app.services.knowledge_retrieval_service import search_owned_chunks,sources_still_authorized
 from app.services.grounding_verifier import verify_grounding
 
 
@@ -136,7 +136,9 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
               + json.dumps({"question": question, "context": model_evidence}, ensure_ascii=False))
     _, response = generate_response(prompt)
     try:
-        value = json.loads(response)
+        clean=response.strip()
+        fence=re.fullmatch(r'```(?:json)?\s*\n(.*?)\n```',clean,re.IGNORECASE|re.DOTALL)
+        value = json.loads(fence.group(1) if fence else clean)
         if not isinstance(value,dict): raise ValueError
         if set(value)=={"answer","sources"}:
             if value["answer"] is None and value["sources"]==[]:
@@ -198,6 +200,8 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
         answer="\n\n".join(quotes)
         if getattr(settings,'knowledge_semantic_review_enabled',False) and not verify_grounding(question,answer,model_evidence):
             return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+        if not sources_still_authorized(db,user_id,sources,chunks):
+            return KnowledgeAnswer(answer=None,sources=[],status='insufficient_evidence')
         return KnowledgeAnswer(answer=answer, sources=sources, status="answered")
     except (ValueError, TypeError, KeyError):
         raise KnowledgeAnswerError("The knowledge answer could not be validated.") from None

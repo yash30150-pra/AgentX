@@ -24,6 +24,16 @@ def jsonb_sqlite(_type, _compiler, **_kwargs):
 
 
 class KnowledgeChatTests(unittest.TestCase):
+    @patch('app.api.routes.agent.get_settings')
+    @patch('app.tools.support_tools.answer_from_owned_knowledge')
+    def test_knowledge_uses_the_routed_specialist_and_preserves_citations(self,answer,settings):
+        settings.return_value.knowledge_chat_enabled=True
+        answer.return_value=KnowledgeAnswer(None,[],'insufficient_evidence')
+        for question,agent in [('Explain company services','supervisor'),('Review sales product information','sales'),('Explain our refund policy','support'),('What does the policy mean by send emails?','supervisor')]:
+            response=self.client.post('/api/v1/agent/chat',json={'message':question,'use_knowledge':True})
+            self.assertEqual(response.status_code,200);self.assertEqual(response.json()['handled_by'],agent)
+            self.assertEqual(response.json()['sources'],[])
+            self.assertIsNone(response.json()['approval_id'])
     def setUp(self):
         self.engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
         for table in (User.__table__, Agent.__table__, Conversation.__table__, Message.__table__, Task.__table__, Approval.__table__, ToolExecution.__table__):
@@ -52,7 +62,7 @@ class KnowledgeChatTests(unittest.TestCase):
         response = self.client.post("/api/v1/agent/chat", json={"message": "What is the policy?", "use_knowledge": True, "user_id": str(uuid4())})
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
-        self.assertEqual(body["handled_by"], "support")
+        self.assertEqual(body["handled_by"], "supervisor")
         self.assertEqual(body["sources"], [source])
         self.assertEqual(answer.call_args.args[1], self.user_id)
         messages = self.client.get(f"/api/v1/conversations/{body['conversation_id']}/messages").json()

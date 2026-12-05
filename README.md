@@ -171,3 +171,12 @@ The authenticated sandbox-gated endpoints are POST and GET /api/v1/agent/tasks/{
 Worker diagnostics and targeted checks
 
 Worker failure logs include safe job/workflow/operation IDs, attempt counts, HTTP status, category and retryability. Permanent approval, ownership, validation and record-version conflicts stop without automatic replay. Transient failures retain bounded backoff and three attempts. Keep background demo workers stopped while running queue integration tests on the same isolated database. For targeted execution with the existing isolated environment configured, use scripts.sandbox_worker --once --workflow-id UUID. Terminal jobs are not claimed again. scripts.inspect_worker_operation --operation-id UUID verifies a CRM operation read-only and refuses other database targets. Older identifier-free logs cannot reliably identify the affected job or original reason.
+
+
+Knowledge pipeline acceptance
+
+Uploads accept PDF, DOCX, UTF-8 TXT/CSV and XLSX through the existing private-storage ingestion flow. The server checks size, declared type, text encoding or Office archive structure, generates storage paths and preserves checksums. Processing remains synchronous, leased and retry-bounded. Scanned PDFs require external OCR support that this application does not provide.
+
+Knowledge mode routes Supervisor, Sales and Support questions to the same owner-scoped, read-only document tool. It returns verified excerpts and citations, or abstains. It does not execute business actions. Final source revalidation rejects sources deleted, changed or no longer ready/owned during generation. Citation viewers retrieve authorized current chunks. Existing sandbox proposals still require separate record evidence and approval.
+
+Both knowledge gates remain disabled by default. A controlled synthetic provider-backed run passed with a process-local gemini-flash-lite-latest override and gemini-embedding-2 at 768 dimensions. Storage in that diagnostic was a local fixture adapter. Live private Supabase Storage and authenticated browser acceptance are still pending. The seven-case semantic evaluation and a single positive RAG run do not establish general grounding accuracy or injection resistance. Keep the feature disabled beyond explicitly controlled acceptance. The local development diagnostic scripts.verify_knowledge_pipeline requires the guarded test environment and synthetic test fixtures.

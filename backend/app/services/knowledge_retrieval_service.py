@@ -7,7 +7,7 @@ from numbers import Real
 from typing import Any, Sequence
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import text,and_,or_
 from sqlalchemy.orm import Session
 
 from app.models import Document, DocumentChunk
@@ -53,3 +53,16 @@ def search_owned_chunks(
                            chunk_index=chunk.chunk_index, content=chunk.content,
                            source_metadata=chunk.source_metadata, distance=float(score))
             for chunk, filename, score in rows]
+
+
+def sources_still_authorized(db,user_id,sources,retrieved):
+    """Recheck current access/content after provider work and hold read locks to commit."""
+    expected={(str(row.document_id),row.chunk_index):row.content for row in retrieved}
+    selected=[and_(DocumentChunk.document_id==UUID(source['document_id']),DocumentChunk.chunk_index==source['chunk_index']) for source in sources]
+    rows=(db.query(DocumentChunk.document_id,DocumentChunk.chunk_index,DocumentChunk.content)
+          .join(Document,Document.id==DocumentChunk.document_id)
+          .filter(Document.user_id==user_id,Document.status=='ready',or_(*selected))
+          .with_for_update(read=True,of=(Document,DocumentChunk)).all())
+    current={(str(document_id),index):content for document_id,index,content in rows}
+    return all(current.get((source['document_id'],source['chunk_index']))==expected.get((source['document_id'],source['chunk_index']))
+               and (source['document_id'],source['chunk_index']) in current for source in sources)
