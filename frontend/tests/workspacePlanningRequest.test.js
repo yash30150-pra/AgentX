@@ -1,0 +1,23 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+test('authenticated chat client transmits the selected Gemini planning option',async()=>{
+  const originalFetch=globalThis.fetch
+  const requests=[]
+  const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom',plugins:[{
+    name:'test-auth-session',enforce:'pre',load(id){
+      if(id.replaceAll('\\','/').endsWith('/src/services/supabase.js')) return "export const supabase={auth:{getSession:async()=>({data:{session:{access_token:'synthetic-session'}}})}}"
+    }
+  }]})
+  try {
+    globalThis.fetch=async(url,options)=>{requests.push(options);return {ok:true,json:async()=>({status:'completed'})}}
+    const {sendChat}=await server.ssrLoadModule('/src/services/api.js')
+    await sendChat('Read-only analysis','conversation-fixture',false,true)
+    await sendChat('Ordinary chat','conversation-fixture',false,false)
+    assert.equal(JSON.parse(requests[0].body).plan_with_gemini,true)
+    assert.equal(JSON.parse(requests[1].body).plan_with_gemini,false)
+    assert.equal(requests[0].headers.Authorization,'Bearer synthetic-session')
+    assert.equal(JSON.parse(requests[0].body).use_knowledge,false)
+  } finally {globalThis.fetch=originalFetch;await server.close()}
+})

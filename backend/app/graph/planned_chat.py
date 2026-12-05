@@ -30,7 +30,12 @@ def run_chat_plan(db, task, objective, max_steps, history=None):
             continue
         if step.tool == "search_knowledge_base":
             return summary, [], "Document retrieval requires the separate knowledge workflow."
-        tool = get_tool(step.tool)
+        if step.tool in {'list_sandbox_leads','list_open_support_tickets'}:
+            from app.models import Conversation
+            conversation=db.get(Conversation,task.conversation_id)
+            tool=get_tool(step.tool,db=db,owner=conversation.user_id if conversation else None)
+        else:
+            tool = get_tool(step.tool)
         agent = by_type(db, step.agent)
         if tool is None or tool.requires_approval or agent is None or agent.status != "active":
             return summary, [], "The plan requires a capability unavailable in this chat."

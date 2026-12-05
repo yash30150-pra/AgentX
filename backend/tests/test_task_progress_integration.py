@@ -21,6 +21,52 @@ from app.services.task_progress_service import TRACKING, owned_task, persist_pro
 
 @unittest.skipUnless(os.environ.get('AGENTX_ISOLATED_POSTGRES_TESTS')=='1','Requires isolated PostgreSQL')
 class TaskProgressIntegrationTests(unittest.TestCase):
+    def test_reported_read_analysis_uses_owned_sandbox_records_without_approval(self):
+        from app.api.routes.agent import chat
+        from app.schemas import ChatRequest
+        from app.models import SandboxLead, SandboxTicket, Approval
+        from app.core.config import get_settings
+        from app.services.sandbox_workflow_service import create_workflow
+        from tests.test_action_intent import REPORTED
+        settings=get_settings().model_copy(update={'sandbox_workflows_enabled':True})
+        plan={'objective':REPORTED,'steps':[
+            {'step_id':'leads','agent':'sales','description':'Review owned leads','tool':'list_sandbox_leads'},
+            {'step_id':'tickets','agent':'support','description':'Review open tickets','tool':'list_open_support_tickets','depends_on':['leads']}]}
+        with self.factory() as db:
+            owner=User(name='Analysis fixture',email=f'{uuid4()}@example.test');other=User(name='Other fixture',email=f'{uuid4()}@example.test')
+            db.add_all([owner,other]);db.commit()
+            for user in (owner,other):
+                workflow=create_workflow(db,user.id,'Synthetic fixture preparation','Fixture '+str(user.id))
+                db.add(SandboxLead(user_id=user.id,workflow_id=workflow.id,company='Fixture '+str(user.id),notes='Synthetic notes'))
+                for status in ('open','resolved'):
+                    db.add(SandboxTicket(user_id=user.id,title='Fixture',description='Synthetic issue',category='general',priority='normal',status=status))
+            db.commit()
+            with patch('app.tools.sandbox_read_tools.get_settings',return_value=settings),patch('app.agents.planning.generate_response',return_value=('fixture',json.dumps(plan))) as planner,patch('app.api.routes.agent.generate_response',return_value=('fixture','Prioritized synthetic strategy')):
+                response=chat(ChatRequest(message=REPORTED,plan_with_gemini=True),db,owner)
+            planner.assert_called_once()
+            self.assertEqual(response.status,'completed');self.assertIsNone(response.approval_id)
+            task=db.get(Task,response.task_id)
+            self.assertEqual([row['status'] for row in task.result['tools']],['completed','completed'])
+            leads,tickets=[row['output']['records'] for row in task.result['tools']]
+            self.assertEqual([row['company'] for row in leads],['Fixture '+str(owner.id)])
+            self.assertEqual(len(tickets),1);self.assertEqual(tickets[0]['status'],'open')
+            self.assertEqual(db.query(Approval).filter_by(task_id=task.id).count(),0)
+            self.assertEqual(db.query(ToolExecution).filter_by(task_id=task.id,status='success').count(),2)
+            self.assertEqual([step.status for step in response.steps],['completed','completed'])
+            with patch('app.agents.planning.generate_response') as mutation_planner,patch('app.api.routes.agent.generate_response') as summary:
+                mutation=chat(ChatRequest(message='Review leads, then update CRM notes.',plan_with_gemini=True),db,owner)
+                mutation_planner.assert_not_called();summary.assert_not_called()
+            self.assertEqual(mutation.status,'awaiting_approval')
+            self.assertEqual(db.get(Approval,mutation.approval_id).status,'pending')
+            self.assertEqual(db.query(ToolExecution).filter_by(task_id=mutation.task_id).count(),0)
+            with patch('app.agents.planning.generate_response',return_value=('fixture','invalid JSON')),patch('app.api.routes.agent.generate_response') as summary:
+                fallback=chat(ChatRequest(message=REPORTED,plan_with_gemini=True),db,owner)
+                summary.assert_not_called()
+            self.assertEqual(fallback.status,'failed');self.assertIsNone(fallback.approval_id)
+            self.assertEqual(db.query(ToolExecution).filter_by(task_id=fallback.task_id).count(),0)
+            from app.tools.sandbox_read_tools import ListSandboxLeads
+            with patch('app.tools.sandbox_read_tools.get_settings',return_value=settings.model_copy(update={'sandbox_workflows_enabled':False})):
+                with self.assertRaises(PermissionError):ListSandboxLeads(db,owner.id).run({})
     @classmethod
     def setUpClass(cls):
         if os.environ.get('APP_ENV')!='test': raise RuntimeError('Test mode required')

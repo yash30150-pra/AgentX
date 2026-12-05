@@ -6,6 +6,15 @@ Permanent task specification: `PROJECT_COMPLETION_MISSION.md`. The latest entry 
 
 ## Latest mission continuation
 
+### 2026-12-05 Read-only analysis approval-selection correction
+
+- Operator browser acceptance submitted a multi-domain read-only sandbox strategy request with explicit prohibitions against changing records and sending emails. Task c86f7ced-d400-4f96-b963-3563fb53c715 incorrectly entered awaiting_approval. Source inspection identified the pre-planner substring check matching "send email" inside "Do not ... send emails". The frontend planning flag is correctly serialized, and Gemini mode selects Supervisor coordination. The existing queued action was neither executed nor changed.
+- Replaced the unconditional substring branch with a conservative clause-based action-request selector supporting leading prohibitions and separate positive mutation clauses. This chooses whether to queue approval; it never authorizes execution. Actual tool permissions, strict planner allowlists and mutation approval controls remain authoritative. Natural-language coverage remains bounded and ambiguous phrasing may still require review.
+- Added planner-selectable list_sandbox_leads and list_open_support_tickets tools. They bind the owner from the persisted task conversation, query only owned sandbox data, retain the sandbox gate, return at most 50 deterministically ordered records and disclose record/text truncation. Existing mock CRM search remains labeled mock. The new reads use the existing logged multi-step execution and persisted task progress. Final generation treats stored record text as untrusted evidence and labels sandbox/limited evidence.
+- Focused isolated PostgreSQL verification passed the exact reported scenario with two completed steps and two ToolExecution rows, zero approvals, cross-owner record exclusion and open-ticket filtering. Positive mutation requests still queue pending approval before planner or tool execution. Invalid planner output fails without execution or approval. Gate-disabled reads are rejected. Authentication and Gemini were mocked; no live provider request was repeated.
+- Frontend request tests confirmed the authenticated client transmits both true and false planning options. Progress polling and rendering regressions passed. Final focused verification passed 18 backend tests and five frontend request/progress tests. Python compilation and Git whitespace checks passed. The frontend test harness emitted a non-fatal Vite HMR-port warning; all assertions completed successfully. No schema, environment or feature-gate changes were made.
+
+
 ### 2026-12-05 Visible task progress and interrupted-task reconciliation
 
 - Added owner-scoped GET /api/v1/agent/tasks/{task_id}, conversation filtering on GET /api/v1/agent/tasks, and POST /api/v1/agent/tasks/{task_id}/reconcile. Private progress responses disable caching. These reuse Task.result and existing TaskOut without migrations.
