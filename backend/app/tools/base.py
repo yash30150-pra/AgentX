@@ -19,4 +19,7 @@ class Tool(ABC):
             # credentials from an exception message into an API-visible record.
             logger.error("Tool '%s' failed for task %s (%s)", self.name, task_id, type(exc).__name__)
             record.status="failed"; record.error_message=f"Tool failed with {type(exc).__name__}."; output={"status":"error","message":"Tool execution failed.","error_type":type(exc).__name__}
+            from app.services.knowledge_answer_service import KnowledgeAnswerError
+            if isinstance(exc,KnowledgeAnswerError):
+                output["diagnostics"]={"stage":exc.stage,"reason":exc.code}
         record.output_data=output; record.execution_time=int((perf_counter()-started)*1000); db.commit(); return output

@@ -28,3 +28,17 @@ class GroundingVerifierTests(unittest.TestCase):
                 self.assertFalse(verify_grounding('Question','Answer',[]))
         with patch('app.services.grounding_verifier.generate_response',side_effect=GeminiUpstreamError('safe')):
             self.assertFalse(verify_grounding('Question','Answer',[]))
+
+    def test_safe_review_diagnostics_distinguish_provider_parser_and_rejection(self):
+        for raw,reason in [('private invalid response','reviewer_invalid_response'),
+                          (json.dumps(dict(supported=False,relevant=True,complete=True,conflicting=False,contains_instructions=False)),'semantic_rejection')]:
+            diagnostics={}
+            with patch('app.services.grounding_verifier.generate_response',return_value=('fixture',raw)):
+                self.assertFalse(verify_grounding('private question','private answer',[],diagnostics=diagnostics))
+            self.assertEqual(diagnostics['stage'],'semantic_review')
+            self.assertEqual(diagnostics['reason'],reason)
+        diagnostics={}
+        with patch('app.services.grounding_verifier.generate_response',side_effect=GeminiUpstreamError('secret')):
+            self.assertFalse(verify_grounding('private question','private answer',[],diagnostics=diagnostics))
+        self.assertEqual(diagnostics['reason'],'reviewer_provider_failure')
+        self.assertNotIn('secret',str(diagnostics))

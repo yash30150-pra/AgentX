@@ -1,0 +1,26 @@
+{
+  "scope": "Existing synthetic document; isolated PostgreSQL read-only operations; genuine Gemini query embedding, generation and semantic review. No upload, processing, Storage call or browser claim.",
+  "task_id": "515ca219-ce87-4dc0-895a-cf808c4b44d7",
+  "generation_model": "gemini-flash-lite-latest",
+  "semantic_review_enabled": true,
+  "document_id": "267cdb2c-a369-41f0-9d65-c4e8bb5c7db6",
+  "document_status": "ready",
+  "existing_chunk_count": 1,
+  "answer_status": "answered",
+  "diagnostics": {
+    "stage": "complete",
+    "reason": "verified",
+    "retrieved_chunks": 1,
+    "cited_sources": 1
+  },
+  "fact_checks": {
+    "enterprise_discount": true,
+    "free_trial": true,
+    "critical_response": true,
+    "escalation_deadline": true,
+    "refund_period": true
+  },
+  "source_count": 1,
+  "source_document_matches": true,
+  "status": "passed"
+}

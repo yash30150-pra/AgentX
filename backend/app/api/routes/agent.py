@@ -35,11 +35,11 @@ def chat(data:ChatRequest,db:Session=Depends(get_db_session),user=Depends(get_cu
   elif data.use_knowledge:
    output=OwnedKnowledgeSearch(db,user.id).execute(db,agent.id,task.id,{"message":data.message})
    if output.get("status")=="error":
-    task_service.fail(db,task,{"error":"Knowledge search failed.","tools":[{"tool_name":"search_knowledge_base","status":"failed"}]})
+    task_service.fail(db,task,{"error":"Knowledge search failed.","knowledge_diagnostics":output.get("diagnostics",{}),"tools":[{"tool_name":"search_knowledge_base","status":"failed"}]})
     raise HTTPException(502,"Knowledge search could not be completed.")
    sources=output["sources"]; knowledge_status=output["status"]
    response=output["answer"] if knowledge_status=="answered" else "I could not find enough information in your processed documents to answer that question."
-   result={"response":response,"sources":sources,"knowledge_status":knowledge_status,"tools":[{"tool_name":"search_knowledge_base","status":"success"}]}
+   result={"response":response,"sources":sources,"knowledge_status":knowledge_status,"knowledge_diagnostics":output.get("diagnostics",{}),"tools":[{"tool_name":"search_knowledge_base","status":"success"}]}
    task_service.finish(db,task,result)
   else:
    tool_results=[]

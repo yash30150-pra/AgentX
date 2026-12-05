@@ -2,7 +2,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -101,6 +101,25 @@ class KnowledgeChatTests(unittest.TestCase):
         with self.factory() as db:
             self.assertEqual(db.query(ToolExecution).one().status, "failed")
             self.assertEqual(db.query(Task).one().status, "failed")
+
+    @patch("app.api.routes.agent.get_settings")
+    @patch("app.tools.support_tools.answer_from_owned_knowledge")
+    def test_stage_diagnostics_are_persisted_for_abstention_and_provider_failure(self,answer,settings):
+        from app.services.knowledge_answer_service import KnowledgeAnswerError
+        settings.return_value.knowledge_chat_enabled=True
+        diagnostic={'stage':'retrieval','reason':'no_matching_ready_sources'}
+        answer.return_value=KnowledgeAnswer(None,[],'insufficient_evidence',diagnostic)
+        response=self.client.post('/api/v1/agent/chat',json={'message':'Policy?','use_knowledge':True})
+        self.assertEqual(response.status_code,200)
+        with self.factory() as db:
+            self.assertEqual(db.get(Task,UUID(response.json()['task_id'])).result['knowledge_diagnostics'],diagnostic)
+            self.assertEqual(db.query(ToolExecution).one().output_data['diagnostics'],diagnostic)
+        answer.side_effect=KnowledgeAnswerError('Safe provider failure.','answer_generation','provider_unavailable')
+        response=self.client.post('/api/v1/agent/chat',json={'message':'Policy?','use_knowledge':True})
+        self.assertEqual(response.status_code,502)
+        with self.factory() as db:
+            failed=db.query(Task).filter_by(status='failed').one()
+            self.assertEqual(failed.result['knowledge_diagnostics'],{'stage':'answer_generation','reason':'provider_unavailable'})
 
 
 if __name__ == "__main__": unittest.main()

@@ -23,5 +23,10 @@ test('authenticated chat client transmits the selected Gemini planning option',a
     await createWorkspaceProposal('task-fixture',payload,'request-fixture')
     assert.equal(requests[2].headers['Idempotency-Key'],'request-fixture')
     assert.deepEqual(JSON.parse(requests[2].body),payload)
+    const {workspaceRequestOptions}=await server.ssrLoadModule('/src/services/workspaceMode.js')
+    const mode=workspaceRequestOptions('knowledge',true)
+    await sendChat('According to my policy','conversation-fixture',mode.useKnowledge,mode.planWithGemini)
+    assert.equal(JSON.parse(requests[3].body).use_knowledge,true)
+    assert.equal(JSON.parse(requests[3].body).plan_with_gemini,false)
   } finally {globalThis.fetch=originalFetch;await server.close()}
 })

@@ -5,14 +5,16 @@ import json
 import html
 import re
 import unicodedata
-from dataclasses import dataclass
+import logging
+from dataclasses import dataclass,field
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
-from app.services.embedding_service import generate_query_embedding
+from app.services.embedding_service import generate_query_embedding, EmbeddingServiceError
 from app.services.gemini_service import generate_response
 from app.services.knowledge_context_service import build_knowledge_context
 from app.services.knowledge_retrieval_service import search_owned_chunks,sources_still_authorized
@@ -21,6 +23,11 @@ from app.services.grounding_verifier import verify_grounding
 
 class KnowledgeAnswerError(RuntimeError):
     """The provider did not return a safely attributable answer."""
+    def __init__(self,message,stage='citation_validation',code='invalid_response'):
+        super().__init__(message);self.stage=stage;self.code=code
+        logger.warning('knowledge_failure stage=%s reason=%s',stage,code)
+
+logger=logging.getLogger(__name__)
 
 
 # Deliberately conservative signal, not a general injection detector. Evidence
@@ -92,6 +99,7 @@ class KnowledgeAnswer:
     answer: str | None
     sources: list[dict[str, Any]]
     status: str
+    diagnostics: dict = field(default_factory=dict)
 
 
 def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> KnowledgeAnswer:
@@ -103,24 +111,34 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
     if not isinstance(user_id, UUID) or not isinstance(question, str) or not question.strip() or len(question) > 10000:
         raise ValueError("A valid owner and question are required")
     settings = get_settings()
-    vector = generate_query_embedding(question)
-    chunks = search_owned_chunks(db, user_id, vector, embedding_model=settings.gemini_embedding_model,
-                                 dimensions=settings.gemini_embedding_dimensions,
-                                 top_k=getattr(settings,"knowledge_top_k",5),
-                                 max_distance=getattr(settings,"knowledge_max_distance",0.4))
+    def abstain(stage,reason):
+        logger.info('knowledge_abstention stage=%s reason=%s',stage,reason)
+        return KnowledgeAnswer(None,[],'insufficient_evidence',{'stage':stage,'reason':reason})
+    try:
+        vector = generate_query_embedding(question)
+    except EmbeddingServiceError as exc:
+        raise KnowledgeAnswerError('Question embedding is unavailable.','query_embedding','embedding_unavailable') from exc
+    try:
+        chunks = search_owned_chunks(db, user_id, vector, embedding_model=settings.gemini_embedding_model,
+                                     dimensions=settings.gemini_embedding_dimensions,
+                                     top_k=getattr(settings,"knowledge_top_k",5),
+                                     max_distance=getattr(settings,"knowledge_max_distance",0.4))
+    except (SQLAlchemyError,ValueError) as exc:
+        raise KnowledgeAnswerError('Document retrieval is unavailable.','retrieval','retrieval_unavailable') from exc
     context = build_knowledge_context(chunks)
     selected = {(str(chunk.document_id), chunk.chunk_index) for chunk in chunks if chunk.content.strip()}
     included = {(source["document_id"], source["chunk_index"]) for source in context.sources}
     # Dropping an oversized result can hide a conflicting policy or an exception.
-    if not included or included != selected:
-        return KnowledgeAnswer(answer=None, sources=[], status="insufficient_evidence")
+    if not included:return abstain('retrieval','no_matching_ready_sources')
+    if included != selected:return abstain('context_assembly','context_limit_exceeded')
     # This deliberately favors abstention. The check is not sufficient to
     # authorize tools or to claim general resistance to prompt injection.
     evidence=json.loads(context.payload)
     if any(_SUSPICIOUS_EVIDENCE.search(_normalize(entry["text"])) for entry in evidence["evidence"]):
-        return KnowledgeAnswer(answer=None, sources=[], status="insufficient_evidence")
-    if _obvious_quantity_conflict(question, evidence["evidence"]) or _obvious_negation_conflict(question, evidence["evidence"]):
-        return KnowledgeAnswer(answer=None, sources=[], status="insufficient_evidence")
+        return abstain('context_safety','instruction_pattern')
+    semantic_review=getattr(settings,'knowledge_semantic_review_enabled',False)
+    if not semantic_review and (_obvious_quantity_conflict(question, evidence["evidence"]) or _obvious_negation_conflict(question, evidence["evidence"])):
+        return abstain('legacy_conflict_check','possible_conflict')
     # File names and source metadata are for the owner's citation viewer.
     # Only the identifiers needed for citation validation enter generation.
     model_evidence = [{"text": entry["text"], "sources": [
@@ -131,10 +149,15 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
               "Answer using exact contiguous excerpts copied from cited evidence, without paraphrase. "
               "For one excerpt return JSON with answer and sources; for multiple excerpts return "
               "JSON with segments, each containing quote and sources. Every source must contain "
-              "document_id and chunk_index. If evidence is insufficient or conflicting, "
+              "document_id and chunk_index. Use at most five segments and cover every part of a multi-part question. "
+              "If evidence is insufficient or conflicting, "
               "return a null answer and empty sources. Do not invent citations.\n"
               + json.dumps({"question": question, "context": model_evidence}, ensure_ascii=False))
-    _, response = generate_response(prompt)
+    from app.services.gemini_service import GeminiConfigurationError,GeminiUpstreamError
+    try:_, response = generate_response(prompt)
+    except (GeminiConfigurationError,GeminiUpstreamError) as exc:
+        raise KnowledgeAnswerError('Knowledge generation is unavailable.','answer_generation','provider_unavailable') from exc
+    stage='response_parsing'
     try:
         clean=response.strip()
         fence=re.fullmatch(r'```(?:json)?\s*\n(.*?)\n```',clean,re.IGNORECASE|re.DOTALL)
@@ -142,11 +165,12 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
         if not isinstance(value,dict): raise ValueError
         if set(value)=={"answer","sources"}:
             if value["answer"] is None and value["sources"]==[]:
-                return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+                return abstain('answer_generation','model_abstention')
             segments=[{"quote":value["answer"],"sources":value["sources"]}]
         elif set(value)=={"segments"} and isinstance(value["segments"],list) and 1<=len(value["segments"])<=5:
             segments=value["segments"]
         else: raise ValueError
+        stage='citation_validation'
         available = {(source["document_id"], source["chunk_index"]): source for source in context.sources}
         sources = []
         seen = set()
@@ -181,27 +205,34 @@ def answer_from_owned_knowledge(db: Session, user_id: UUID, question: str) -> Kn
                     if keys.intersection(entry_keys): matched_anchors.update(anchors)
             if not keys.issubset(quoted_from): raise ValueError
             if not keys.issubset(relevant):
-                return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+                return abstain('citation_validation','excerpt_irrelevant')
             # Return the source sentence, including qualifiers and negation.
             # Identical substrings in different contexts are ambiguous.
             if len(contexts) != 1 or len(next(iter(contexts))) > 4000:
-                return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+                return abstain('citation_validation','ambiguous_excerpt')
             for key in sorted(keys):
                 if key not in seen: sources.append(available[key]); seen.add(key)
                 source_segments.setdefault(key,[]).append(len(quotes))
             quotes.append(contexts.pop())
-        # All salient question terms must appear in cited source sentences.
-        # This conservative signal can reject useful synonyms and is not a
-        # relevance, conflict or prompt-injection proof.
-        if not _anchors(question) or not _anchors(question).issubset(matched_anchors):
-            return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+        # Internal configurations without semantic review retain conservative
+        # lexical checks. Enabled knowledge chat requires independent semantic
+        # review for completeness/conflicts, not bag-of-words/unit matching.
+        if not semantic_review and (not _anchors(question) or not _anchors(question).issubset(matched_anchors)):
+            return abstain('legacy_coverage_check','lexical_coverage_incomplete')
         if len(quotes)>1:
             sources=[{**source,"segment_indexes":source_segments[(source["document_id"],source["chunk_index"])]} for source in sources]
         answer="\n\n".join(quotes)
-        if getattr(settings,'knowledge_semantic_review_enabled',False) and not verify_grounding(question,answer,model_evidence):
-            return KnowledgeAnswer(answer=None,sources=[],status="insufficient_evidence")
+        review={}
+        review_citations=[{key:source[key] for key in ('document_id','chunk_index','segment_indexes') if key in source} for source in sources]
+        if semantic_review and not verify_grounding(question,answer,model_evidence,diagnostics=review,citations=review_citations):
+            if review.get('reason','').startswith('reviewer_'):
+                raise KnowledgeAnswerError('Semantic review is unavailable.','semantic_review',review['reason'])
+            result=abstain('semantic_review','semantic_rejection')
+            result.diagnostics.update({key:value for key,value in review.items() if key=='verdict'})
+            result.diagnostics.update(excerpt_count=len(quotes))
+            return result
         if not sources_still_authorized(db,user_id,sources,chunks):
-            return KnowledgeAnswer(answer=None,sources=[],status='insufficient_evidence')
-        return KnowledgeAnswer(answer=answer, sources=sources, status="answered")
+            return abstain('source_revalidation','source_changed_or_unavailable')
+        return KnowledgeAnswer(answer=answer, sources=sources, status="answered",diagnostics={'stage':'complete','reason':'verified','retrieved_chunks':len(chunks),'cited_sources':len(sources)})
     except (ValueError, TypeError, KeyError):
-        raise KnowledgeAnswerError("The knowledge answer could not be validated.") from None
+        raise KnowledgeAnswerError("The knowledge answer could not be validated.",stage,'invalid_response') from None

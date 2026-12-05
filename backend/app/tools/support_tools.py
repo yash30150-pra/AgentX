@@ -7,7 +7,7 @@ class OwnedKnowledgeSearch(Tool):
  def __init__(self, db, user_id): self.db=db; self.user_id=user_id
  def run(self,p):
   result=answer_from_owned_knowledge(self.db,self.user_id,p["message"])
-  return {"mode":"DOCUMENT_EVIDENCE","status":result.status,"answer":result.answer,"sources":result.sources}
+  return {"mode":"DOCUMENT_EVIDENCE","status":result.status,"answer":result.answer,"sources":result.sources,"diagnostics":result.diagnostics}
 
 class ClassifySupportTicket(Tool):
  name="classify_support_ticket"; description="Classify support issue"
