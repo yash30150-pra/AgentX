@@ -23,6 +23,33 @@ from app.services.sandbox_workflow_service import action_digest, cancel_missing_
 
 @unittest.skipUnless(os.environ.get("AGENTX_ISOLATED_POSTGRES_TESTS") == "1", "Requires isolated PostgreSQL")
 class CheckpointRecoveryTests(unittest.TestCase):
+    def test_expired_approval_fails_once_and_transient_failure_has_bounded_retries(self):
+        owner,workflow_id,task_id=self.make_legacy_approved()
+        with self.factory() as db:
+            flow=db.get(SandboxWorkflow,workflow_id)
+            flow.approval_expires_at=datetime.now(timezone.utc)-timedelta(seconds=1);db.commit()
+        with self.assertLogs('app.services.sandbox_job_service',level='WARNING') as logs:
+            self.assertTrue(run_one(self.factory,workflow_id=workflow_id))
+        self.assertIn('http_status=409',logs.output[0]);self.assertIn('category=approval_expired',logs.output[0])
+        self.assertIn('attempt=1',logs.output[0]);self.assertIn('job_id=',logs.output[0])
+        self.assertFalse(run_one(self.factory,workflow_id=workflow_id))
+        with self.factory() as db:
+            job=db.query(SandboxExecutionJob).filter_by(workflow_id=workflow_id).one()
+            self.assertEqual((job.status,job.attempts,job.error_code),('failed',1,'approval_expired'))
+            self.assertEqual(db.query(ToolExecution).filter_by(task_id=task_id).count(),0)
+        owner,workflow_id,task_id=self.make_legacy_approved()
+        with patch('app.services.sandbox_job_service.resume_workflow',side_effect=HTTPException(503,'private sensitive detail')):
+            for attempt in range(1,4):
+                with self.assertLogs('app.services.sandbox_job_service',level='WARNING') as logs:run_one(self.factory,workflow_id=workflow_id)
+                self.assertNotIn('private',str(logs.output))
+                with self.factory() as db:
+                    job=db.query(SandboxExecutionJob).filter_by(workflow_id=workflow_id).one()
+                    self.assertEqual(job.attempts,attempt)
+                    self.assertEqual(job.status,'pending' if attempt<3 else 'failed')
+                    if attempt<3:
+                        self.assertGreater(job.next_attempt_at,datetime.now(timezone.utc))
+                        job.next_attempt_at=datetime.now(timezone.utc)-timedelta(seconds=1);db.commit()
+        self.assertFalse(run_one(self.factory,workflow_id=workflow_id))
     def test_cleanup_lock_contention_aborts_without_deleting(self):
         from sqlalchemy.exc import OperationalError
         from app.services.checkpoint_cleanup_service import clean_isolated_orphans

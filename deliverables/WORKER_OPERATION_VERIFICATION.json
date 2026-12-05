@@ -1,0 +1,19 @@
+{
+  "operation_id": "444ea2d0-60fa-49eb-bc7c-fa97fc051a6e",
+  "workflow_id": "f689128e-8bac-44f8-89ca-ed89017787ad",
+  "job_id": "7021802e-0ee1-46be-b617-7c807764d2cb",
+  "lead_id": "fd833aa3-78a5-4f06-8925-78d7e8fc1911",
+  "job_status": "completed",
+  "attempts": 1,
+  "approval_status": "approved",
+  "owner_approved": true,
+  "payload_hash_matches": true,
+  "notes_match_approved": true,
+  "successful_executions": 1,
+  "outcome_verified": true,
+  "historical_sample_size": 3,
+  "historical_expired_at_failure": 0,
+  "historical_currently_expired": 3,
+  "inspection_only": true,
+  "replayed": false
+}
