@@ -77,7 +77,7 @@ def _gemini_failure_details(error: Exception) -> dict[str, object]:
     }
 
 
-def generate_response(prompt: str, *, sleep: Callable[[float], None] = time.sleep) -> tuple[str, str]:
+def generate_response(prompt: str, *, sleep: Callable[[float], None] = time.sleep, response_schema: dict | None = None) -> tuple[str, str]:
     settings = get_settings()
     if not settings.gemini_api_key:
         raise GeminiConfigurationError("GEMINI_API_KEY is not configured.")
@@ -88,7 +88,8 @@ def generate_response(prompt: str, *, sleep: Callable[[float], None] = time.slee
         client=None
         try:
             client = genai.Client(api_key=settings.gemini_api_key,http_options=types.HttpOptions(timeout=getattr(settings,"gemini_timeout_ms",30000)))
-            result = client.models.generate_content(model=settings.gemini_model, contents=prompt)
+            options = {'config':types.GenerateContentConfig(response_mime_type='application/json',response_json_schema=response_schema)} if response_schema is not None else {}
+            result = client.models.generate_content(model=settings.gemini_model, contents=prompt, **options)
             response_text = (getattr(result, "text", None) or "").strip()
             break
         except Exception as exc:

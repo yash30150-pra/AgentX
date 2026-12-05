@@ -97,7 +97,7 @@ class TaskProgressIntegrationTests(unittest.TestCase):
             started.set()
             if not release.wait(20): raise RuntimeError('Test synchronization expired')
             return {'leads':[],'mode':'mock'}
-        def blocked_plan(prompt):
+        def blocked_plan(prompt,**options):
             planning_started.set()
             if not planning_release.wait(20):raise RuntimeError('Planning test synchronization expired')
             return 'fixture',json.dumps(plan)

@@ -17,9 +17,14 @@ def run_chat_plan(db, task, objective, max_steps, history=None):
     proposal = propose_plan(objective, max_steps=min(10, max_steps), history=history)
     plan = proposal.plan
     summary = {"source": proposal.source, "steps": [step.model_dump() for step in plan.steps]}
+    if proposal.failure_code:summary['failure_code']=proposal.failure_code
     persist_progress(db,task,{**tracking,"planning": summary, "tools": [], "execution_status": "validating"})
     if proposal.source == "fallback":
-        return summary, [], "AgentX could not prepare a validated execution plan."
+        notices={
+            'provider_configuration':'Gemini planning is not configured.',
+            'provider_upstream':'Gemini planning failed at the provider. Check model availability and safe server diagnostics.',
+        }
+        return summary, [], notices.get(proposal.failure_code,'AgentX rejected the execution plan. Diagnostic category: '+(proposal.failure_code or 'unavailable'))
     if plan.missing_information:
         return summary, [], "More information is required. " + " ".join(plan.missing_information)
 

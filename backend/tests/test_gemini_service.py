@@ -15,6 +15,18 @@ class ProviderError(Exception):
 
 
 class GeminiServiceTests(unittest.TestCase):
+    def test_planner_schema_is_forwarded_without_changing_ordinary_generation(self):
+        from unittest.mock import MagicMock
+        client=MagicMock()
+        client.models.generate_content.return_value=SimpleNamespace(text='{}')
+        schema={'type':'object','properties':{}}
+        with patch.object(gemini_service,'get_settings',return_value=SimpleNamespace(gemini_api_key='synthetic',gemini_model='fixture')),patch.object(gemini_service.genai,'Client',return_value=client):
+            gemini_service.generate_response('Synthetic plan',response_schema=schema)
+            config=client.models.generate_content.call_args.kwargs['config']
+            self.assertEqual(config.response_mime_type,'application/json')
+            self.assertEqual(config.response_json_schema,schema)
+            gemini_service.generate_response('Ordinary generation')
+            self.assertNotIn('config',client.models.generate_content.call_args.kwargs)
     def setUp(self):
         self.settings = SimpleNamespace(gemini_api_key="test-key-not-for-logs", gemini_model="test-model")
 

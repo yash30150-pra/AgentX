@@ -1,0 +1,26 @@
+{
+  "model": "gemini-3.8-flash",
+  "live_gemini": true,
+  "status": "failed",
+  "task_id": "b9e44dbf-62f8-4f4c-b456-59198ead97b6",
+  "steps": [
+    {
+      "step_id": "review",
+      "agent": "sales",
+      "tool": null,
+      "status": "skipped"
+    }
+  ],
+  "planner_failure_code": "provider_upstream",
+  "diagnostics": [
+    {
+      "http_status": 504,
+      "exception_type": "ServerError",
+      "provider_category": "DEADLINE_EXCEEDED"
+    },
+    {
+      "code": "provider_upstream",
+      "exception_type": "GeminiUpstreamError"
+    }
+  ]
+}

@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import json
+import logging
+import re
 from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic_core import PydanticCustomError
 
 from app.agents.supervisor import route_intent
 from app.services.gemini_service import GeminiConfigurationError, GeminiUpstreamError, generate_response
@@ -17,6 +20,7 @@ ALLOWED_TOOLS: dict[str, frozenset[str]] = {
     "sales": frozenset({"search_leads", "qualify_lead", "create_sales_draft", "list_sandbox_leads"}),
     "support": frozenset({"classify_support_ticket", "search_knowledge_base", "list_open_support_tickets"}),
 }
+logger=logging.getLogger(__name__)
 
 
 class PlanStep(BaseModel):
@@ -39,11 +43,11 @@ class ExecutionPlan(BaseModel):
         seen: set[str] = set()
         for step in self.steps:
             if step.step_id in seen:
-                raise ValueError("Plan step identifiers must be unique")
+                raise PydanticCustomError('invalid_dependencies','Plan step identifiers must be unique')
             if step.tool is not None and step.tool not in ALLOWED_TOOLS[step.agent]:
-                raise ValueError("Tool is not allowed for this agent")
+                raise PydanticCustomError('unauthorized_tool','Tool is not allowed for this agent')
             if len(set(step.depends_on)) != len(step.depends_on) or any(dep not in seen for dep in step.depends_on):
-                raise ValueError("Dependencies must refer to distinct earlier steps")
+                raise PydanticCustomError('invalid_dependencies','Dependencies must refer to distinct earlier steps')
             seen.add(step.step_id)
         return self
 
@@ -52,6 +56,7 @@ class ExecutionPlan(BaseModel):
 class PlanProposal:
     plan: ExecutionPlan
     source: Literal["gemini", "fallback"]
+    failure_code: str | None = None
 
 
 def propose_plan(objective: str, *, max_steps: int = 10, history: list[dict[str, str]] | None = None) -> PlanProposal:
@@ -62,6 +67,7 @@ def propose_plan(objective: str, *, max_steps: int = 10, history: list[dict[str,
         raise ValueError("Maximum steps must be between 1 and 10")
     prompt = (
         "Return only a JSON object with objective, steps, and missing_information. "
+        "Copy objective exactly from the input without paraphrasing. "
         "Each step has step_id, agent, description, optional tool, and depends_on. "
         "Agents: supervisor, sales, support. Sales tools: search_leads, qualify_lead, "
         "create_sales_draft, list_sandbox_leads. Support tools: classify_support_ticket, list_open_support_tickets. "
@@ -73,12 +79,27 @@ def propose_plan(objective: str, *, max_steps: int = 10, history: list[dict[str,
         + json.dumps({"objective": objective, "prior_context": (history or [])[-8:]}, ensure_ascii=False)
     )
     try:
-        _, output = generate_response(prompt)
-        plan = ExecutionPlan.model_validate_json(output)
+        _, output = generate_response(prompt,response_schema=ExecutionPlan.model_json_schema())
+        clean=output.strip()
+        fence=re.fullmatch(r'```(?:json)?\s*\n(.*?)\n```',clean,re.IGNORECASE|re.DOTALL)
+        if fence:clean=fence.group(1)
+        value=json.loads(clean)
+        if isinstance(value,dict) and isinstance(value.get('steps'),list):
+            known=set().union(*ALLOWED_TOOLS.values())
+            if any(isinstance(step,dict) and isinstance(step.get('tool'),str) and step['tool'] not in known for step in value['steps']):
+                raise PydanticCustomError('unauthorized_tool','Unknown tool')
+        plan = ExecutionPlan.model_validate_json(json.dumps(value))
         if len(plan.steps) > max_steps or plan.objective != objective:
-            raise ValueError("Invalid plan bounds or objective")
+            raise PydanticCustomError('invalid_plan_bounds','Invalid plan bounds or objective')
         return PlanProposal(plan=plan, source="gemini")
-    except (GeminiConfigurationError, GeminiUpstreamError, ValidationError, ValueError):
+    except (GeminiConfigurationError, GeminiUpstreamError, ValidationError, ValueError, TypeError) as exc:
+        code='provider_configuration' if isinstance(exc,GeminiConfigurationError) else 'provider_upstream' if isinstance(exc,GeminiUpstreamError) else 'parse_error' if isinstance(exc,json.JSONDecodeError) else 'schema_validation'
+        if isinstance(exc,PydanticCustomError):code=exc.type
+        if isinstance(exc,ValidationError):
+            kinds={error['type'] for error in exc.errors(include_input=False,include_context=False,include_url=False)}
+            for special in ('unauthorized_tool','invalid_dependencies','invalid_plan_bounds'):
+                if special in kinds:code=special;break
+        logger.warning('planner_failure code=%s exception_type=%s',code,type(exc).__name__,extra={'planner_failure':{'code':code,'exception_type':type(exc).__name__}})
         agent = route_intent(objective)
         fallback = ExecutionPlan(objective=objective, steps=[PlanStep(step_id="review", agent=agent, description="Review the request and identify the next authorized step.")])
-        return PlanProposal(plan=fallback, source="fallback")
+        return PlanProposal(plan=fallback, source="fallback",failure_code=code)

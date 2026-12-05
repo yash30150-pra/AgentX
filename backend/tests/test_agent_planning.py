@@ -8,6 +8,27 @@ from pydantic import ValidationError
 
 
 class AgentPlanningTests(unittest.TestCase):
+    def test_strict_fenced_plan_and_failure_diagnostics(self):
+        objective='Review owned sandbox records'
+        valid={'objective':objective,'steps':[{'step_id':'leads','agent':'sales','description':'Read leads','tool':'list_sandbox_leads','depends_on':[]}]}
+        for output in (json.dumps(valid),'```json\n'+json.dumps(valid)+'\n```'):
+            with patch('app.agents.planning.generate_response',return_value=('fixture',output)) as generation:
+                result=propose_plan(objective)
+            self.assertEqual(result.source,'gemini')
+            self.assertIn('response_schema',generation.call_args.kwargs)
+        cases=[('private invalid payload','parse_error'),
+               ('Explanation\n```json\n'+json.dumps(valid)+'\n```','parse_error'),
+               ('```json\n'+json.dumps(valid),'parse_error'),
+               (json.dumps({**valid,'extra':'private'}),'schema_validation'),
+               (json.dumps({**valid,'steps':[{**valid['steps'][0],'tool':'send_email'}]}),'unauthorized_tool'),
+               (json.dumps({**valid,'steps':[{**valid['steps'][0],'depends_on':['missing']}]}),'invalid_dependencies'),
+               (json.dumps({**valid,'objective':'Changed'}),'invalid_plan_bounds')]
+        for output,code in cases:
+            with self.subTest(code=code),patch('app.agents.planning.generate_response',return_value=('fixture',output)),self.assertLogs('app.agents.planning',level='WARNING') as logs:
+                result=propose_plan(objective)
+            self.assertEqual(result.failure_code,code)
+            self.assertNotIn('private',str(logs.output))
+            self.assertIsNone(result.plan.steps[0].tool)
     def test_planning_receives_bounded_prior_context(self):
         with patch('app.agents.planning.generate_response',return_value=('fixture','{}')) as generation:
             propose_plan('Review lead',history=[{'role':'user','text':str(index)} for index in range(12)])
