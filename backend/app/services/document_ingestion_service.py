@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import logging
+import hashlib
 import uuid
 from typing import Protocol
 
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -57,9 +59,16 @@ async def ingest_pdf_upload(
         max_bytes=settings.document_max_upload_bytes,
         chunk_bytes=settings.document_upload_chunk_bytes,
     ) as validated:
+        # Serialize identical owner/checksum uploads across browser sessions.
+        # The existing commit/rollback releases this transaction-scoped lock.
+        if db.get_bind().dialect.name == 'postgresql':
+            lock_key = int.from_bytes(hashlib.sha256(f'document:{user_id}:{validated.checksum_sha256}'.encode()).digest()[:8], signed=True)
+            db.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key':lock_key})
         existing = db.query(Document).filter_by(user_id=user_id, checksum_sha256=validated.checksum_sha256).first()
         if existing is not None:
-            raise DuplicateDocumentError(existing.id)
+            duplicate_id = existing.id
+            db.rollback()
+            raise DuplicateDocumentError(duplicate_id)
 
         document_id = uuid.uuid4()
         extension = validated.temporary_path.suffix

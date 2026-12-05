@@ -35,7 +35,9 @@ def chat(data:ChatRequest,db:Session=Depends(get_db_session),user=Depends(get_cu
   elif data.use_knowledge:
    output=OwnedKnowledgeSearch(db,user.id).execute(db,agent.id,task.id,{"message":data.message})
    if output.get("status")=="error":
-    task_service.fail(db,task,{"error":"Knowledge search failed.","knowledge_diagnostics":output.get("diagnostics",{}),"tools":[{"tool_name":"search_knowledge_base","status":"failed"}]})
+    failure="Document search could not be completed. No document-grounded answer was produced. Check service availability before retrying."
+    task_service.fail(db,task,{"error":"Knowledge search failed.","response":failure,"knowledge_status":"error","sources":[],"knowledge_diagnostics":output.get("diagnostics",{}),"tools":[{"tool_name":"search_knowledge_base","status":"failed"}]})
+    conversation_service.message(db,convo.id,"assistant",failure,{"handled_by":route,"knowledge_status":"error","sources":[],"ordinary_chat":False})
     raise HTTPException(502,"Knowledge search could not be completed.")
    sources=output["sources"]; knowledge_status=output["status"]
    response=output["answer"] if knowledge_status=="answered" else "I could not find enough information in your processed documents to answer that question."

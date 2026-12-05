@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Knowledge Intelligence controlled-sandbox closeout - 2026-12-06
+
+Completed five-format deletion, expired-claim deletion fencing, fresh locked-state checks, concurrent duplicate-upload serialization and persisted knowledge provider-error restoration. Consolidated verification passed 110 relevant backend tests and nine frontend tests, plus build/compilation. Existing genuine five-fact RAG verification was reused; the acceptance document remains unchanged. Authenticated HTTP ownership/application-user mapping used synthetic verified identities and mocked external providers. Browser initialization remains unavailable, so live browser sign-off and live Storage deletion are not claimed. See deliverables/KNOWLEDGE_ACCEPTANCE.md for the completed matrix, precise outstanding browser checklist, feature gates and credential cleanup. Defaults remain disabled; no production, credential, migration or worker change.
+
 ## Latest isolated verification — 2026-12-03
 
 Added narrowly fenced missing-checkpoint cancellation, owner-scoped queue visibility, bidirectional mocked-auth isolation tests, and standalone disabled read-only Resend and HubSpot adapters. Knowledge-answer heuristics were strengthened but remain bypassable, so knowledge chat remains disabled. Full guarded local backend suite: **204 passed**; frontend build, Python compilation, and Alembic comparison passed. No remote database or live business provider was used. See `PROJECT_COMPLETION.md` for remaining recovery, RAG, credential-ownership and deployment work.

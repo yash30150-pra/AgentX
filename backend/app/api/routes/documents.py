@@ -57,7 +57,7 @@ async def upload_document(
     db: Session = Depends(get_db_session),
     user = Depends(get_current_user),
 ) -> Document:
-    """Development-only ownership uses client-supplied user_id; authentication is not yet implemented."""
+    """Upload for the authenticated owner; legacy user_id cannot override identity."""
     try:
         if user_id is not None and user_id != user.id:
             raise HTTPException(status_code=404, detail="User not found")
@@ -82,7 +82,7 @@ def process_uploaded_document(
     db: Session = Depends(get_db_session),
     user = Depends(get_current_user),
 ) -> DocumentProcessingResponse:
-    """Synchronously process a document; client user_id remains development-only."""
+    """Synchronously process an authenticated owner's document."""
     try:
         if user_id is not None and user_id != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
@@ -119,7 +119,7 @@ def list_documents(
     db: Session = Depends(get_db_session),
     user = Depends(get_current_user),
 ) -> list[Document]:
-    """Development-only ownership check; replace client user_id with auth identity later."""
+    """List documents for the authenticated owner only."""
     if user_id is not None and user_id != user.id:
         raise HTTPException(status_code=404, detail="User not found")
     return list_documents_for_user(db, user.id, limit=limit, offset=offset)
@@ -127,7 +127,7 @@ def list_documents(
 
 @router.get("/{document_id}", response_model=DocumentResponse)
 def get_document(document_id: UUID, user_id: UUID | None = Query(None), db: Session = Depends(get_db_session), user = Depends(get_current_user)) -> Document:
-    """Return a document only when its id and development-only owner match."""
+    """Return a document only when its id and authenticated owner match."""
     document = get_document_for_user(db, document_id, user.id) if user_id is None or user_id == user.id else None
     if document is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
@@ -164,6 +164,8 @@ def delete_document(document_id: UUID, db: Session = Depends(get_db_session), us
             code = 409
         elif exc.code == "storage_cleanup_failed":
             code = 502
+        elif exc.code == "storage_path_invalid":
+            code = 409
         else:
             code = 500
         raise HTTPException(status_code=code, detail="Document deletion could not be completed.") from exc

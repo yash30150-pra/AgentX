@@ -34,3 +34,12 @@ test('duplicate titles do not determine selection and invalid identifiers make n
   }
   await assert.rejects(restoreConversation('Same title',{getConversation:()=>assert.fail('Invalid ID must be rejected')}))
 })
+
+test('knowledge evidence and safe provider failure survive restoration as saved metadata',async()=>{
+  const saved=[{role:'assistant',content:'A source-supported policy.',metadata:{ordinary_chat:false,knowledge_status:'answered',sources:[{document_id:conversation,chunk_index:0}]}},
+    {role:'assistant',content:'Document search could not be completed.',metadata:{ordinary_chat:false,knowledge_status:'error',sources:[]}}]
+  const result=await restoreConversation(conversation,{getConversation:async()=>({id:conversation}),getMessages:async()=>saved})
+  assert.deepEqual(result.messages,saved)
+  assert.equal(result.messages[0].metadata.knowledge_status,'answered')
+  assert.equal(result.messages[1].metadata.knowledge_status,'error')
+})

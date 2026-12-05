@@ -1,6 +1,7 @@
 import hashlib
 import unittest
 import uuid
+from types import SimpleNamespace
 from pathlib import Path
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -52,6 +53,7 @@ class FakeSession:
     def __init__(self, user, documents=None, fail_commit=False):
         self.user=user; self.documents=documents or []; self.new=set(); self.dirty=set(); self.deleted=set(); self.fail_commit=fail_commit; self.rolled_back=False
     def get(self, model, identifier): return self.user if model is User and identifier == self.user.id else None
+    def get_bind(self): return SimpleNamespace(dialect=SimpleNamespace(name='sqlite'))
     def query(self, model): return Query(self.documents)
     def add(self, item): self.documents.append(item); self.new.add(item)
     def commit(self):
