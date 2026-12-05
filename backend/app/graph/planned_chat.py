@@ -5,6 +5,7 @@ from typing import TypedDict
 from app.agents.planning import propose_plan
 from app.services.agent_service import by_type
 from app.tools.registry import get_tool
+from app.services.task_progress_service import persist_progress
 
 
 class Progress(TypedDict):
@@ -12,11 +13,11 @@ class Progress(TypedDict):
 
 
 def run_chat_plan(db, task, objective, max_steps, history=None):
+    tracking = {"execution_tracking": task.result["execution_tracking"]} if task.result and "execution_tracking" in task.result else {}
     proposal = propose_plan(objective, max_steps=min(10, max_steps), history=history)
     plan = proposal.plan
     summary = {"source": proposal.source, "steps": [step.model_dump() for step in plan.steps]}
-    task.result = {"planning": summary, "tools": [], "execution_status": "validating"}
-    db.commit()
+    persist_progress(db,task,{**tracking,"planning": summary, "tools": [], "execution_status": "validating"})
     if proposal.source == "fallback":
         return summary, [], "AgentX could not prepare a validated execution plan."
     if plan.missing_information:
@@ -35,14 +36,12 @@ def run_chat_plan(db, task, objective, max_steps, history=None):
             return summary, [], "The plan requires a capability unavailable in this chat."
         workers[step.step_id] = (tool, agent.id)
 
-    task.result = {"planning":summary,"tools":[],"execution_status":"running"}
-    db.commit()
+    persist_progress(db,task,{**tracking,"planning":summary,"tools":[],"execution_status":"running"})
 
     def advance(state):
         results = dict(state["results"])
         step = plan.steps[len(results)]
-        task.result = {"planning":summary,"tools":list(results.values()),"execution_status":"running","active_step":step.step_id}
-        db.commit()
+        persist_progress(db,task,{**tracking,"planning":summary,"tools":list(results.values()),"execution_status":"running","active_step":step.step_id})
         result = {"step_id": step.step_id, "agent": step.agent, "tool_name": step.tool}
         if step.step_id in workers:
             tool, agent_id = workers[step.step_id]
@@ -52,8 +51,7 @@ def run_chat_plan(db, task, objective, max_steps, history=None):
         else:
             result.update(output={}, status="review_only")
         results[step.step_id] = result
-        task.result = {"planning":summary,"tools":list(results.values()),"execution_status":"failed" if result['status']=='failed' else 'running'}
-        db.commit()
+        persist_progress(db,task,{**tracking,"planning":summary,"tools":list(results.values()),"execution_status":"failed" if result['status']=='failed' else 'running'})
         return {"results": results}
 
     def next_step(state):

@@ -145,3 +145,10 @@ Knowledge chat requires both KNOWLEDGE_CHAT_ENABLED and KNOWLEDGE_SEMANTIC_REVIE
 Checkpoint cleanup runs only against the guarded isolated test database. From backend, with the existing process-local test configuration, run `.\.venv\Scripts\python.exe -B -m scripts.cleanup_test_checkpoints` for a dry run. Applying requires explicit reviewed UUID selections using `--apply --thread-id UUID`. Locks have short timeouts so busy creation or execution transactions cause the operation to fail safely. Existing workflow threads and recent checkpoints are retained.
 
 The consolidated manual prerequisite for live provider acceptance is an authorized test account with a Tavily research key, a HubSpot company ID and read-scoped credential, and an existing Resend email ID and read-scoped credential. The HubSpot and Resend records require server-side grants binding the application user, provider, record and credential fingerprint. Use the authenticated form for credentials. Provide only the non-secret account identity, record IDs and authorization scope through project coordination. Enable provider gates only for the controlled read exercise. Existing adapter tests use synthetic credentials and mocked provider responses.
+
+
+Workspace task progress
+
+The Workspace creates its conversation before sending chat, then reads persisted task progress while execution runs. It checks every two seconds for up to 150 reads, with a ten-second timeout per read. Refresh progress restarts checks after a pause or network error. Reopening a conversation loads its newest 20 tasks.
+
+Authenticated task routes include GET /api/v1/agent/tasks?conversation_id=UUID, GET /api/v1/agent/tasks/{task_id}, and POST /api/v1/agent/tasks/{task_id}/reconcile. Every route verifies application-user ownership. Reconciliation uses the executing request's PostgreSQL advisory lock to reject active work. Tracked abandoned tasks become interrupted and retain their partial results. Legacy tasks require manual review. Reconciliation never replays a tool. Planned chat reserves an additional PostgreSQL connection throughout its synchronous request, including final summarization.

@@ -44,6 +44,21 @@ export const getApprovals = () => fetchJson('/approvals')
 export const getActivity = () => fetchJson('/activity')
 export const getConversations = () => fetchJson('/conversations')
 export const getConversationMessages = id => fetchJson(`/conversations/${encodeURIComponent(id)}/messages`)
+export async function createWorkspaceConversation(title) {
+  const response=await authorizedFetch('/conversations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.slice(0,250)})})
+  if (!response.ok) throw new Error('Conversation unavailable')
+  return response.json()
+}
+export async function getConversationTasks(id, signal) {
+  const response=await authorizedFetch(`/agent/tasks?conversation_id=${encodeURIComponent(id)}&limit=20`,{signal:AbortSignal.any([signal,AbortSignal.timeout(10000)]),cache:'no-store'})
+  if (!response.ok) throw new Error('Progress unavailable')
+  return response.json()
+}
+export async function reconcileTask(id) {
+  const response=await authorizedFetch(`/agent/tasks/${encodeURIComponent(id)}/reconcile`,{method:'POST'})
+  if (!response.ok) throw new Error('Task is active, unavailable or requires manual review.')
+  return response.json()
+}
 export const getDocuments = () => fetchJson('/documents?limit=100')
 async function documentRequest(path, options) {
   const response = await authorizedFetch(path, options)
