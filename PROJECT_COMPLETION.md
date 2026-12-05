@@ -6,6 +6,15 @@ Permanent task specification: `PROJECT_COMPLETION_MISSION.md`. The latest entry 
 
 ## Latest mission continuation
 
+### 2026-12-05 Context-aware specialist execution
+
+- Inspection confirmed bounded validated Gemini plans, dependency dispatch, specialist ToolExecution records, owner isolation, and separate durable sandbox approvals already exist. Connected the existing bounded owner-filtered ordinary-chat history to plan generation. Plan validation and active/completed/failed specialist progress now commit into Task.result before and after each step, preserving evidence if final summarization fails. These read-only chat steps remain synchronous and do not have automatic crash replay. Durable mutation recovery continues through the existing sandbox queue.
+- Operator-reported evidence supplied for this continuation: the configured Gemini model returned HTTP 504 while temporary gemini-flash-lite-latest generation succeeded. Tavily browser research displayed titles, links and excerpts and cleared its credential. Resend simulated mail creation and authorized delivered-status lookup succeeded, incorrect credentials/unauthorized records were rejected, missing credentials returned HTTP 400 and the field cleared. The operator reports removing temporary grants, restoring feature gates and revoking the temporary Full Access key. Resend cross-user, disabled-gate and stale-response verification remain outstanding. HubSpot live verification remains blocked by the signup website requirement.
+- The saved seven-case live semantic evaluation and fenced JSON fix remain verified at their previously documented scope. Broader end-to-end RAG and Tavily negative browser verification remain pending. Knowledge chat and live mutations remain disabled.
+- Focused verification passed five planning tests and one real isolated PostgreSQL Workspace HTTP execution test, with mocked Gemini and authenticated identity. Seven failure-progress and existing agent-execution regression tests also passed. No live provider test, schema change or environment-file modification was performed.
+- Next milestone is owner-visible task progress and interrupted read-only task reconciliation, followed by the outstanding provider/browser security checks.
+
+
 ### 2026-12-05 Tavily Workspace interface and grounding evidence
 
 - User-reported live backend verification succeeded with authentication HTTP 200, research HTTP 200, provider tavily, mode LIVE_READ_ONLY and three real web sources. Official-source preference remains a quality limitation. This verification was supplied by the user and was not repeated in this change.

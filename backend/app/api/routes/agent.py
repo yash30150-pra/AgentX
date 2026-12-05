@@ -40,7 +40,7 @@ def chat(data:ChatRequest,db:Session=Depends(get_db_session),user=Depends(get_cu
   tool_results=[]
   plan_details={}
   if data.plan_with_gemini:
-   proposal,tool_results,notice=run_chat_plan(db,task,data.message,get_settings().agent_max_iterations)
+   proposal,tool_results,notice=run_chat_plan(db,task,data.message,get_settings().agent_max_iterations,history=history)
    statuses={row["step_id"]:row["status"] for row in tool_results}
    steps=[{"step_id":s["step_id"],"agent":s["agent"],"tool":s["tool"],"status":statuses.get(s["step_id"],"skipped")} for s in proposal["steps"]]
    plan_details={"planning":proposal}

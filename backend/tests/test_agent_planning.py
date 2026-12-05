@@ -8,6 +8,12 @@ from pydantic import ValidationError
 
 
 class AgentPlanningTests(unittest.TestCase):
+    def test_planning_receives_bounded_prior_context(self):
+        with patch('app.agents.planning.generate_response',return_value=('fixture','{}')) as generation:
+            propose_plan('Review lead',history=[{'role':'user','text':str(index)} for index in range(12)])
+        payload=json.loads(generation.call_args.args[0].split('\n',1)[1])
+        self.assertEqual(len(payload['prior_context']),8)
+        self.assertEqual(payload['prior_context'][0]['text'],'4')
     def test_valid_model_plan_is_parsed_without_execution(self):
         objective = "Review this sales lead"
         payload = {"objective":objective, "steps":[{"step_id":"lead", "agent":"sales", "description":"Review lead", "tool":"search_leads", "depends_on":[]}], "missing_information":[]}
