@@ -1,8 +1,8 @@
 """Disabled-by-default, read-only HubSpot company lookup.
 
-This adapter is not an authorization boundary. A future caller must bind both
-the credential and company ID to an authenticated owner before enabling it.
-It is deliberately not connected to routes, agents, or workers.
+This adapter is not an authorization boundary. The provider record route binds
+the credential fingerprint and exact company ID to an authenticated owner.
+No worker or external mutation is connected here.
 """
 import json
 import re

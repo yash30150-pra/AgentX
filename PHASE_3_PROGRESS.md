@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## External provider controlled read-only closeout - 2026-12-06
+
+Existing Tavily, exact HubSpot company and Resend delivery reads now support separately consented bounded specialist evidence review, saved source/record snapshots and owner-scoped restoration. The existing provider form is integrated once in Workspace with masked ephemeral credentials and stale-response protection. Fixed numeric consent acceptance and credential-echo handling. Consolidated verification passed 34 backend tests and 12 frontend tests; final seven-case persistence rerun, build/compilation and diff checks passed. Providers/Gemini/upstream identity were mocked; prior operator live Tavily and Resend evidence was reused. Live HubSpot remains blocked by provider signup requirements; new browser/specialist-review acceptance, live Storage deletion and production deployment acceptance remain open. No default gates, environment files, migrations, remote data, live mutations or continuous worker changed. See deliverables/PROVIDER_ACCEPTANCE.md and PROJECT_COMPLETION.md.
+
 ## Knowledge Intelligence controlled-sandbox closeout - 2026-12-06
 
 Completed five-format deletion, expired-claim deletion fencing, fresh locked-state checks, concurrent duplicate-upload serialization and persisted knowledge provider-error restoration. Consolidated verification passed 110 relevant backend tests and nine frontend tests, plus build/compilation. Existing genuine five-fact RAG verification was reused; the acceptance document remains unchanged. Authenticated HTTP ownership/application-user mapping used synthetic verified identities and mocked external providers. Browser initialization remains unavailable, so live browser sign-off and live Storage deletion are not claimed. See deliverables/KNOWLEDGE_ACCEPTANCE.md for the completed matrix, precise outstanding browser checklist, feature gates and credential cleanup. Defaults remain disabled; no production, credential, migration or worker change.

@@ -1,6 +1,7 @@
 """Explicit owner-authorized lookups for individual external records."""
 import hashlib
 import hmac
+from dataclasses import asdict
 from typing import Literal
 from uuid import UUID
 
@@ -11,6 +12,7 @@ from app.core.authentication import get_current_user
 from app.core.config import get_settings
 from app.services.hubspot_lookup_service import HubSpotCompany, HubSpotLookupError, lookup_company
 from app.services.resend_status_service import ResendStatus, ResendStatusError, retrieve_status
+from app.services.provider_security import contains_credential
 
 router = APIRouter(prefix="/providers", tags=["provider records"])
 
@@ -52,4 +54,6 @@ def lookup(provider: Literal["hubspot", "resend"], data: RecordLookup, request: 
         code = {"not_found":404, "rate_limited":429, "provider_unavailable":503, "invalid_request":422}.get(exc.code,502)
         raise HTTPException(code, "Provider record unavailable.") from None
     response.headers["Cache-Control"] = "no-store"
+    if contains_credential(asdict(result),key):
+        raise HTTPException(502,"Provider record unavailable.")
     return result

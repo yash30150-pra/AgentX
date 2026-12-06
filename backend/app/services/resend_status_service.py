@@ -1,8 +1,8 @@
 """Disabled, read-only Resend status adapter; no email can be sent here.
 
-This transport is not an authorization boundary and is deliberately not wired
-to an API or worker. A future caller must first bind the credential and message
-ID to the authenticated owner. Never use a shared credential as user identity.
+This transport is not an authorization boundary. The record route binds the
+credential fingerprint and exact message ID to the authenticated owner.
+It is never an email sender or worker. A credential is not user identity.
 """
 import json
 from dataclasses import dataclass

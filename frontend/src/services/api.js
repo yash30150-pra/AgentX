@@ -31,7 +31,15 @@ export async function lookupProviderRecord(provider, record_id, credential) {
     headers: { 'Content-Type': 'application/json', 'X-AgentX-Provider-Key': credential },
     body: JSON.stringify({ record_id, confirm_external_transmission: true }),
   })
-  if (!response.ok) throw new Error('Provider lookup unavailable')
+  if (!response.ok) throw Object.assign(new Error('Provider lookup unavailable'),{status:response.status})
+  return response.json()
+}
+
+export async function analyzeProviderEvidence(provider, body, credential) {
+  if(!['tavily','hubspot','resend'].includes(provider))throw new Error('Unsupported provider')
+  const response=await authorizedFetch(`/providers/${provider}/analyze`,{method:'POST',cache:'no-store',
+    headers:{'Content-Type':'application/json',[provider==='tavily'?'X-AgentX-Tavily-Key':'X-AgentX-Provider-Key']:credential},body:JSON.stringify(body)})
+  if(!response.ok)throw Object.assign(new Error('Provider evidence review unavailable'),{status:response.status})
   return response.json()
 }
 
