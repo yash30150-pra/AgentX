@@ -43,8 +43,8 @@ export async function analyzeProviderEvidence(provider, body, credential) {
   return response.json()
 }
 
-export const getApiHealth = () => fetch(`${API_BASE_URL}/health`).then(r => { if (!r.ok) throw new Error('Health check failed'); return r.json() })
-export const getDatabaseHealth = () => fetch(`${API_BASE_URL}/health/database`).then(r => { if (!r.ok) throw new Error('Health check failed'); return r.json() })
+export const getApiHealth = () => fetch(`${API_BASE_URL}/health`,{signal:AbortSignal.timeout(10000)}).then(r => { if (!r.ok) throw new Error('Health check failed'); return r.json() })
+export const getDatabaseHealth = () => fetch(`${API_BASE_URL}/health/database`,{signal:AbortSignal.timeout(10000)}).then(r => { if (!r.ok) throw new Error('Health check failed'); return r.json() })
 export const getAgents = () => fetchJson('/agents')
 export const getChunkSource = (id, index) => fetchJson(`/documents/${encodeURIComponent(id)}/chunks/${encodeURIComponent(index)}`)
 export const getTasks = () => fetchJson('/agent/tasks')
@@ -178,3 +178,11 @@ export async function proposeSandboxLeadUpdate(id, notes, requestId) {
   if(!r.ok) throw new Error('Sandbox CRM update could not be prepared.')
   return r.json()
 }
+
+export async function getReadinessHealth() {
+ const r=await fetch(`${API_BASE_URL}/health/readiness`,{signal:AbortSignal.timeout(10000)})
+ if(r.status!==503 && !r.ok)throw new Error('Readiness unavailable')
+ return r.json()
+}
+
+export const getSandboxLeads = (search='',offset=0) => fetchJson(`/sandbox/leads?limit=20&offset=${offset}&search=${encodeURIComponent(search)}`)

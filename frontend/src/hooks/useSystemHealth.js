@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
-import { getApiHealth, getDatabaseHealth } from '../services/api'
-
-const initial = { state: 'loading', message: 'Checking connection…' }
-export function useSystemHealth() {
-  const [api, setApi] = useState(initial)
-  const [database, setDatabase] = useState(initial)
-  useEffect(() => {
-    getApiHealth().then(data => setApi({ state: 'connected', message: data.status })).catch(() => setApi({ state: 'error', message: 'API unavailable' }))
-    getDatabaseHealth().then(data => setDatabase({ state: data.status === 'connected' ? 'connected' : 'disconnected', message: data.message })).catch(() => setDatabase({ state: 'error', message: 'Health check unavailable' }))
-  }, [])
-  return { api, database }
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { getApiHealth, getDatabaseHealth, getReadinessHealth } from '../services/api'
+const initial={state:'loading',message:'Checking connection…'}
+export function useSystemHealth(){
+ const [api,setApi]=useState(initial),[database,setDatabase]=useState(initial),[readiness,setReadiness]=useState(initial),alive=useRef(false),sequence=useRef(0)
+ const refresh=useCallback(async()=>{const current=++sequence.current;const results=await Promise.allSettled([getApiHealth(),getDatabaseHealth(),getReadinessHealth()]);if(!alive.current || current!==sequence.current)return;const [a,d,r]=results
+ setApi(a.status==='fulfilled'?{state:a.value.status==='healthy'?'connected':'disconnected',message:a.value.status}:{state:'error',message:'API unavailable'})
+ setDatabase(d.status==='fulfilled'?{state:d.value.status==='connected'?'connected':'disconnected',message:d.value.message}:{state:'error',message:'Database probe unavailable'})
+ setReadiness(r.status==='fulfilled'?{state:r.value.status==='ready'?'connected':'disconnected',message:`Checkpoints: ${r.value.checkpoints} · Worker connection: ${r.value.worker_connection} · Providers not probed`}:{state:'error',message:'Dependency readiness unavailable'})
+ },[])
+ useEffect(()=>{alive.current=true;refresh();const timer=setInterval(refresh,30000);return()=>{alive.current=false;sequence.current++;clearInterval(timer)}},[refresh]);return {api,database,readiness,refresh}
 }
