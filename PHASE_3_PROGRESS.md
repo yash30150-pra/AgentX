@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Operator-reviewed visual usability refinement — 2026-12-06
+
+Operator observed all nine authenticated desktop views and approved the foundation; functional/mobile acceptance is separate. Corrected outer navigation scroll/focus/history behavior without resetting internal chat scrolling, refined Workspace titles/composer, meaningful agent icons/tool labels, loaded-task count charts/IDs/timestamps and granular readiness (unobserved worker is not database failure). Full frontend 36/36 and production build passed. Browser tool still fails initialization, so clipping/mobile recheck is pending. No backend/database/environment/gate/provider/deployment change or repeat. Existing insufficient-evidence result remains historical/unchanged. See PROJECT_COMPLETION.md and RELEASE_ACCEPTANCE.md for exact evidence and remaining acceptance.
+
 ## Final controlled release verification — 2026-12-06
 
 Final isolated backend 300/300 and frontend 30/30 passed; compilation/model/head checks passed. Focused authenticated Dashboard code splitting removed the >500 kB warning (entry 444.08 kB; separate Dashboard 87.19 kB). Current Docker build and full fresh internal TLS deployment smoke passed migrations, pgvector, checkpoints, assets/proxy/headers/auth denial, approved synthetic outcomes, disposable-worker restart, post-restart work and readiness; cleanup verified with original test database preserved. No default gates, secrets, remote database or application backend behavior changed. Browser initialization remains unavailable; real Storage deletion/new provider review/browser checks remain pending, HubSpot blocked. See deliverables/RELEASE_ACCEPTANCE.md for the single current decision/checklist and exact evidence. No final release tag/public deployment; next task is outstanding operator acceptance only.

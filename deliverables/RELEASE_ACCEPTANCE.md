@@ -2,14 +2,30 @@
 
 6 December 2026 · Team E.D.I.T.H. · continuation of `1f22891`.
 
+## Latest operator-reviewed frontend refinement — 6 December 2026
+
+**Evidence:** the operator reviewed all nine views in an authenticated desktop session and approved the design foundation. Page rendering was observed; this does not establish completion of each functional workflow, session restoration, mobile testing or security acceptance. The saved insufficient-evidence response remains historical and unchanged; no RAG/provider request or data rewrite was performed.
+
+**Corrections:** shared outer scroll offsets, default focus scrolling and browser restoration could position page headings under the sticky topbar. View changes now reset the outer viewport before paint with preventScroll focus and manual browser restoration, including same-page navigation and skip-to-content. Internal mounted chat/history scroll positions are preserved. Header-aware scroll margins and mobile overflow rules provide additional protection. This is source/unit verification; actual clipping recheck remains pending.
+
+Workspace now has one AI Workspace page heading, readable full-title history/UUID controls, a full selected-title display, themed scrollbars and a labeled multiline composer with visible keyboard/consent context and empty-submit prevention. Agents have distinct coordination/trend/headset icons, configured-vs-runtime labels, readable tools and expandable identifiers based on loaded task evidence. Overview/History add count-only task-distribution bars, explicit API-page scope and historical-failure/current-health separation; IDs are full/monospace and timestamps show local date/time with UTC detail. Shared focus, status, spacing, loading and narrow-screen presentation retain the approved theme.
+
+System observations separate API response, verified database connectivity, compatible/missing/incompatible checkpoints, worker presence/absence/unknown and providers not probed. No observed worker is attention, not a database outage. A dependency not required by configuration is neutral. Feature gates are server-controlled/default-disabled; the health API does not reveal their current values, so the UI explicitly avoids inventing those values. No backend contract or gate changed.
+
+**Actual verification:** full frontend **36 distinct tests passed, zero failed/skipped**, including six new navigation/layout/presentation cases. Production build passed: entry JS 444.08 kB / 127.04 kB gzip, Dashboard 95.23 kB / 25.21 kB gzip, CSS 34.23 kB / 8.50 kB gzip; no >500 kB warning. Logs: `test_logs/visual-refinement-tests.txt` and `test_logs/visual-refinement-build.txt`. Browser access was checked once and still fails kernel-assets initialization (os error 3); no agent-observed screenshots, mobile/visual acceptance or end-user performance claim. The prior 300-test backend and disposable runtime results below remain historical verified evidence and were not repeated; runtime of these latest UI assets has not been container-retested.
+
+**Changed files:** ApplicationShell, Workspace, StatusCard, Dashboard, useSystemHealth, index.css, navigation.js; new AgentCard, DependencyStatus, TaskDistribution, presentation.js and visualRefinement.test.js; PROJECT_COMPLETION.md, PHASE_3_PROGRESS.md, this report and the two test/build logs. No dependencies, environment files, backend code, historical records, credentials, security gates or external systems changed.
+
+**Short outstanding visual recheck:** in the existing signed-in local app, scroll down then navigate and use Back/Forward across Workspace, Agents, Sales & CRM, History and System. Headings should start below the header; return to the same conversation to verify its internal scroll/history is retained without a tool/Gemini rerun. Check long titles, composer/focus, task chart scope and separate readiness rows (a stopped worker must not label API/DB failed). Repeat menu, tables and composer at mobile widths. This is the only new visual checklist; the four existing release items below still govern knowledge, Storage/provider review, sessions and interrupted requests. Do not repeat successful live executions or change gates to obtain a screenshot.
+
 ## Release decision
 
 | Stage | Assessment |
 | --- | --- |
 | Controlled-scope implementation | Complete for the reviewed core scope; no unrelated features added. |
-| Integrated automated acceptance | Passed: 300 backend + 30 frontend distinct tests, compilation and clean migration/model comparison. External identity/providers were mocked in these tests. |
-| Current local container deployment | Verified on a new disposable internal TLS database with synthetic approved sandbox outcomes, worker restart, readiness, proxy and cleanup. No public or remote deployment. |
-| Authenticated browser/visual acceptance | Pending: browser runtime initialization still fails with kernel-assets os error 3. Static rendering is not visual acceptance. |
+| Integrated automated acceptance | Prior backend 300 passed; current frontend 36 passed. Earlier compilation/model/runtime evidence retained without redundant reruns. External identity/providers were mocked in automated tests. |
+| Current local container deployment | Verified at 3ca8dec on a disposable internal TLS database. Latest presentation-only assets are build/test verified, not container-retested. No public or remote deployment. |
+| Authenticated browser/visual acceptance | Operator observed nine authenticated desktop views; latest clipping/refinement and mobile/function recheck pending. Automation still fails os error 3. |
 | Live external acceptance | Partial; previous authorized live evidence retained, outstanding Storage/review/browser items below. HubSpot is externally blocked. |
 | Public production readiness / final release | Not certified. No public release or final version tag created. |
 
@@ -20,7 +36,7 @@ The candidate is ready for the outstanding integrated operator acceptance and co
 | Section | Current evidence | Classification / boundary |
 | --- | --- | --- |
 | Supabase Auth, sessions, subject mapping | Earlier operator two-account sign-ins; current automated identity mapping/isolation regression | Implemented/isolated verified. Updated UI live sign-in and restoration still pending. Never infer Auth success from a container health endpoint. |
-| All nine views/navigation/account | Current 30-test frontend run, including nine-view SSR, safe rendering and allowlisted URLs | Implemented/contract verified; actual desktop/mobile/keyboard acceptance pending. |
+| All nine views/navigation/account | Current 36-test frontend run and operator-reported nine-view desktop rendering | Implemented/contract verified; operator desktop review recorded, refinement/mobile/keyboard acceptance pending. |
 | Gemini planning, Supervisor/Sales/Support | Prior operator tasks with 5 processed, 3 completed, 1 skipped, 0 failed, 1 review-only; current mocked planning/dependency/tool/progress regression | Existing live evidence retained, no repeated generation. Configured default model availability is not guaranteed; the working `gemini-flash-lite-latest` was a process-local operator override, not an environment-file change. |
 | Conversation/task restoration | Existing accepted conversation `9a18501d-c3dc-474a-b221-3ecbdaef17b9` / task `b2ab2783-c96e-432a-85d7-0d871a835fd1`; current restoration and persisted-ID tests | Same records restored previously without execution; current redesigned UI sign-off pending. |
 | CRM, support, proposals, approval, outcomes | Prior operator sales/outbox/resolution; current HTTP/PostgreSQL regression; fresh disposable approved workflow A and post-restart workflow B independently verified | Controlled sandbox execution verified, not external CRM/email mutations. Synthetic fixture research and human-written support responses remain explicitly labeled. |

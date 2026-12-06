@@ -1,0 +1,6 @@
+import {taskDistribution,humanLabel} from '../services/presentation'
+import {Badge,EmptyState} from './ui/Primitives'
+export default function TaskDistribution({tasks=[],loading=false,error=false}){
+ const rows=taskDistribution(tasks)
+ return <section className="ax-panel ax-task-distribution" aria-label="Loaded task status distribution"><div className="ax-panel-heading"><div><p className="ax-eyebrow">LOADED HISTORY</p><h2>Task status distribution</h2></div><span className="ax-muted">{loading||error?'—':tasks.length} loaded</span></div><p className="ax-muted">Owner-scoped records on the loaded API page. Historical task failures are not current system-health failures.</p>{error?<p role="status" className="ax-muted">Task distribution unavailable. Refresh to retry.</p>:loading?<div role="status" className="ax-skeleton">Loading saved task counts…</div>:!rows.length?<EmptyState title="No task distribution yet">No loaded records to chart.</EmptyState>:<ul>{rows.map(({status,count})=><li key={status}><div><Badge value={status}/><span>{count} {count===1?'task':'tasks'}</span></div><div className="ax-count-track" role="img" aria-label={`${humanLabel(status)}: ${count} of ${tasks.length} loaded tasks`}><span data-state={status} style={{width:(count/tasks.length*100)+'%'}}/></div></li>)}</ul>}</section>
+}

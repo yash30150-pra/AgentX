@@ -1,0 +1,56 @@
+
+> agentx-frontend@0.1.0 test
+> node --test --test-concurrency=1 tests/*.test.js
+
+✔ conversation and task IDs restore the same canonical conversation without generation (1.64ms)
+✔ authentication and owner failures never bypass access checks (0.9123ms)
+✔ duplicate titles do not determine selection and invalid identifiers make no request (0.8398ms)
+✔ knowledge evidence and safe provider failure survive restoration as saved metadata (0.5048ms)
+✔ completed, skipped, failed and review-only counts remain distinct (2.1962ms)
+4:33:57 pm [vite] (client) Re-optimizing dependencies because vite config has changed
+✔ safe Markdown renders formatting without executable HTML, images or unsafe links (974.427ms)
+✔ navigation preserves canonical conversation IDs and rejects unknown views (1.404ms)
+✔ loaded metrics distinguish completed, failed/review and pending without fabricating totals (0.9411ms)
+✔ all nine application destinations render with sandbox boundaries and accessible navigation (1549.5485ms)
+4:34:01 pm [vite] (client) [optimizer] bundling dependencies...
+✔ task table and badges render actual record statuses, escape content and support empty filters (715.8595ms)
+✔ approval controls retain exact payload, task identity and separate outcome language (535.2183ms)
+4:34:02 pm [vite] (client) [optimizer] bundling dependencies...
+✔ new presentation primitives never interpret HTML and copy control advertises its actual action (236.113ms)
+✔ document interface supports five formats and citations retain multiple source locations (830.2398ms)
+✔ terminal or uncertain workflows never offer an execution shortcut (896.659ms)
+✔ provider and AI consent are independent; credentials clear before any transmission (2.0724ms)
+✔ late provider responses cannot replace newer results or cross unmount/session changes (0.2001ms)
+✔ provider panel masks credentials and labels review-only evidence without unsafe HTML (997.7469ms)
+✔ authenticated provider requests keep credentials in headers and never the persisted body (549.9263ms)
+4:34:08 pm [vite] (client) [optimizer] bundling dependencies...
+✔ unchanged retry reuses key; changed or confirmed request gets a new one (1.0557ms)
+✔ opaque retry key survives reload without saving the request payload (0.2915ms)
+✔ polls sequentially, shows persisted progress and stops at its bound (4.9929ms)
+✔ changing conversation aborts and ignores an older in-flight response (1.0858ms)
+✔ terminal task stops polling and a network failure exposes a safe error (1.9482ms)
+✔ persisted plan renders active, failed, skipped and terminal states accurately (823.8947ms)
+✔ view navigation resets only the outer viewport and focuses without browser scrolling (1.9961ms)
+✔ navigation layout resets on view changes and opts out of retained browser offsets (9.4288ms)
+✔ missing worker presence does not turn verified database connectivity into a failure (0.7156ms)
+✔ task charts count every loaded status without rewriting historical failures or assuming success (12.6176ms)
+✔ refined components separate configuration, observations and loaded evidence safely (1152.3478ms)
+4:34:13 pm [vite] (client) [optimizer] bundling dependencies...
+✔ Workspace has a single page heading, accessible composer and untruncated conversation titles (1084.6614ms)
+4:34:13 pm [vite] (client) [optimizer] bundling dependencies...
+✔ consent is required and credentials clear before request on success or failure (3.7825ms)
+✔ source links reject executable schemes and embedded credentials (0.4097ms)
+✔ interface renders masked empty credentials, consent and initially disabled submit (1144.5006ms)
+4:34:17 pm [vite] (client) [optimizer] bundling dependencies...
+✔ Workspace requires explicit proposal consent and keeps approval separate (861.0034ms)
+4:34:20 pm [vite] (client) [optimizer] bundling dependencies...
+✔ document retrieval requires explicit consent and never enables planning (2.6448ms)
+✔ authenticated chat client transmits the selected Gemini planning option (700.3487ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24327.2829
