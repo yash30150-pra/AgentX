@@ -1,12 +1,12 @@
 # AgentX technical documentation
 
-AgentX is a B2B revenue teammate prototype that combines an authenticated dashboard, specialized agents and approval-controlled sandbox operations. It addresses the overhead of coordinating sales and support work while keeping consequential actions under human review.
+AgentX is a controlled-release B2B revenue teammate that combines an authenticated dashboard, specialized agents and approval-controlled sandbox operations. Its nine-view React application includes an application-wide Light, Dark and System Default appearance system; the browser-local preference does not affect backend state.
 
-Stack: React, Vite and Tailwind; FastAPI, SQLAlchemy, Alembic and Psycopg; PostgreSQL/pgvector; Supabase Auth; the official Google GenAI SDK; LangGraph and PostgreSQL checkpoints.
+**Technology stack:** React 19, Vite, Tailwind CSS 4 and Lucide React; FastAPI, Pydantic v2, SQLAlchemy 2, Alembic and Psycopg 3; PostgreSQL 16/pgvector; Supabase Auth/private Storage; official Google GenAI SDK; LangGraph/PostgreSQL checkpoints; Docker Compose for isolated release verification.
 
 ```mermaid
 flowchart LR
-  UI[React dashboard] --> API[FastAPI and ownership checks]
+  UI[React dashboard and local theme preference] --> API[FastAPI and ownership checks]
   API --> DB[(PostgreSQL)]
   API --> Graph[LangGraph sandbox workflow]
   Graph --> Checkpoints[(PostgreSQL checkpoints)]
@@ -21,7 +21,9 @@ The supervisor coordinates requests and specialist sales and support agents. The
 
 Users, conversations, tasks, approvals, tool executions, sandbox business records and document chunks are stored in PostgreSQL. Experimental RAG uses extraction, chunking, Gemini embeddings and owner-scoped pgvector retrieval. Its answer-validation safeguards are not sufficient to establish grounding or injection resistance; knowledge chat remains disabled. The support demo uses human-written resolution or escalation, not RAG.
 
-The API is documented by FastAPI at `/docs`. Key routes include `/api/v1/sandbox/workflows`, `/api/v1/sandbox/tickets`, `/api/v1/sandbox/leads`, approvals and activity. See the sample packages and DEMO_GUIDE.md. Authentication uses Supabase and ownership checks; this is not a production security certification. Live Tavily, HubSpot and Resend adapters are not connected to workflows. See VALIDATION_REPORT.md for evidence and SETUP_GUIDE.md for startup. Future work includes robust RAG evaluation, provider authorization, recovery, deployment verification and production security review.
+The API is documented by FastAPI at `/docs` and the checked OpenAPI specification in `backend/openapi.json`. Key routes include `/api/v1/sandbox/workflows`, `/api/v1/sandbox/tickets`, `/api/v1/sandbox/leads`, approvals, task restoration, documents, read-only provider evidence and activity. Authentication uses Supabase and independent backend ownership checks; this is not a production security certification. Live Tavily, HubSpot and Resend adapters can provide only explicitly authorized read evidence; they do not enable external writes or real email.
+
+For Windows local startup, use [SETUP_GUIDE.md](SETUP_GUIDE.md) and its paired launcher-owned shutdown script. It verifies the exact isolated test database and matching public Auth settings, starts only FastAPI/Vite, and never starts a continuous worker. Optional isolated demo gates are process-local. For the separate container candidate, use [DEPLOYMENT.md](../docs/DEPLOYMENT.md); do not infer container Auth acceptance from a local Vite session.
 
 
 ## Knowledge Intelligence implementation update - 6 December 2026

@@ -10,7 +10,7 @@ from fastapi import Depends
 settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
-    description="Phase 1 foundation for AgentX autonomous revenue workflows.",
+    description="Authenticated owner-scoped AgentX API for conversations, specialist planning, evidence retrieval, approval-gated sandbox workflows, private documents, operational health, and authorized read-only provider evidence. Real email sending and external business mutations are disabled.",
     version="0.1.0",
 )
 app.add_middleware(

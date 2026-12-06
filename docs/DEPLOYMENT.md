@@ -1,5 +1,51 @@
 # Controlled local deployment
 
+## Windows local development and demonstration
+
+For the normal developer/demo session, use the guarded host-process launcher in
+[SETUP_GUIDE.md](../deliverables/SETUP_GUIDE.md):
+
+```powershell
+& D:\EDITH\scripts\start-local-demo.ps1
+```
+
+It uses the existing `agentx-test-db` container and starts only the host FastAPI
+and Vite processes. It refuses database URLs other than the exact isolated
+`agentx_test@127.0.0.1:5433` target, validates DB identity and matching Supabase
+public configuration without printing values, and does not migrate or create
+data infrastructure. Continuous worker startup is deliberately excluded because
+the shared test database may contain historical work. Stop only launcher-owned
+processes with:
+
+```powershell
+& D:\EDITH\scripts\stop-local-demo.ps1
+```
+
+The launcher reuses only healthy processes previously started and recorded by
+itself. An untracked listener on either application port causes a safe stop;
+the launcher will not attach to an app with unknown process-only feature gates
+or create a duplicate.
+
+The local frontend URL is `http://127.0.0.1:5173`; API docs are
+`http://127.0.0.1:8001/docs`. This is not the container candidate described
+below.
+
+The local launcher uses `AGENTX_LOCAL_TEST_DATABASE_URL` via an approved
+process-local secret mechanism, or prompts for it using hidden input if absent.
+It maps that value to the backend child's `DATABASE_URL` only after confirming
+the exact local target and restores the calling PowerShell process environment
+on exit. This separate variable prevents the remote `DATABASE_URL` in an
+existing backend `.env` from being used or overwritten. The value is never
+printed or accepted as a command-line argument.
+
+The launcher defaults sandbox workflows, knowledge chat, semantic review,
+document deletion and provider reads off. `-EnableSandboxDemo` and
+`-EnableKnowledgeDemo` are process-only controlled-demo switches; approval
+remains mandatory and the worker is never auto-started. Knowledge transmission
+still requires the UI's explicit consent. Never enable live provider reads
+without existing authorization/grants. Do not edit `.env` files as part of
+startup.
+
 From Windows PowerShell run `& D:\EDITH\scripts\deployment-smoke-test.ps1` to
 exercise the disposable deployment. The script selects an independent Compose file
 and a random project name. Each invocation builds the workspace images, creates a
@@ -34,6 +80,9 @@ they are reviewed. No service or migration starts just because these files exist
 - The frontend proxy denies framing and sets `nosniff` and a no-referrer policy.
   These headers do not replace a reviewed Content Security Policy or TLS.
 - Runs no Alembic migration or LangGraph checkpoint initialization at startup.
+- The frontend image includes the application-wide Light, Dark and System
+  Default theme system in the same Vite production bundle. The local launcher
+  serves this same frontend source through Vite.
 
 ## Critical database target boundary
 
@@ -135,13 +184,23 @@ upload limits. Never enable real provider mutations merely to test deployment.
 
 ## Historical controlled-backend verification
 
-See [the consolidated operational acceptance report](../deliverables/BACKEND_OPERATIONAL_ACCEPTANCE.md) for current build/test evidence and the single remaining manual checklist. Docker image builds for the current code passed under unique temporary tags, which were removed without touching existing containers, volumes or test data. No containers or continuous workers were started for that build check. Earlier host TLS/proxy/restart smoke success is historical and does not certify this updated runtime. Do not start the full disposable smoke worker under an instruction requiring all continuous workers to stay stopped; obtain the appropriate separately scoped runtime acceptance first.
+See [the consolidated operational acceptance report](../deliverables/BACKEND_OPERATIONAL_ACCEPTANCE.md) for backend build/test evidence and its remaining checklist. Earlier Docker image builds used temporary tags and were cleaned up without touching existing containers, volumes or test data; those logs predate the final theme system and do not verify its current container bundle. No Docker CLI was available during this preparation run, so no new image or container was created. Do not start the full disposable smoke worker against existing history; its isolated harness is separate from the local launcher and uses only its fresh disposable queue.
 
 A continuous worker reserves one extra PostgreSQL connection for its presence marker. Account for API, worker, checkpoint and migration sessions when sizing Supabase pool limits. Marker presence only means the session holds the marker; it cannot establish responsiveness or progress. Scoped --once workers intentionally do not advertise global availability. The authenticated queue exposes retry/expiry information; terminal and uncertain operations require review instead of uncontrolled replay. No migration or checkpoint setup runs on application startup.
 
-## Current release-candidate runtime acceptance — 6 December 2026
+## Retained container runtime evidence and current gap
 
-The current source passed scripts/deployment-smoke-test.ps1 in a fresh project-owned internal TLS database. Migrations through 20261204_02, pgvector (0.8.7 in the PG16 test image), checkpoint setup, actual database health, compiled entry assets, nginx headers, unauthenticated rejection, exact approved synthetic outcomes, backend restart, supervised worker restart and fresh post-restart work all passed. Readiness confirmed compatible checkpoints and an observed worker connection. Cleanup and absence of that run's resources were verified; agentx-test-db was preserved. This supersedes the earlier build-only runtime gap, not live browser/Auth acceptance. See [release evidence](../deliverables/RELEASE_ACCEPTANCE.md).
+The prior disposable smoke evidence was captured before the application-wide
+theme change. It verified a fresh project-owned internal TLS database,
+migrations through `20261204_02`, pgvector (0.8.7 in the PG16 test image),
+checkpoint setup, database health, frontend assets/security headers,
+unauthenticated rejection, exact approved synthetic outcomes, backend restart,
+supervised disposable-worker restart and fresh post-restart work. It does not
+certify the currently themed frontend image or signed-in Auth in a container.
+The updated frontend source and native build contain the theme system, but a
+fresh Docker rebuild/runtime check is pending because Docker CLI was unavailable
+in the latest preparation environment. See
+[current release evidence](../deliverables/RELEASE_ACCEPTANCE.md).
 
 Run from Windows PowerShell with Docker available:
 
