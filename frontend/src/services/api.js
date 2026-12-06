@@ -136,6 +136,11 @@ export async function resumeSandboxWorkflow(id) {
   if (!r.ok) throw new Error('Sandbox workflow could not resume.')
   return r.json()
 }
+export async function reconcileSandboxWorkflow(id) {
+  const response=await authorizedFetch(`/sandbox/workflows/${encodeURIComponent(id)}/reconcile`,{method:'POST'})
+  if(!response.ok)throw new Error('Reconciliation requires review or execution is active.')
+  return response.json()
+}
 export async function cancelSandboxWorkflow(id) {
   const r = await authorizedFetch(`/sandbox/workflows/${encodeURIComponent(id)}/cancel`, {method:'POST'})
   if (!r.ok) throw new Error('Sandbox workflow could not be cancelled.')

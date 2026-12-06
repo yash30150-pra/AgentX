@@ -15,7 +15,7 @@ from sqlalchemy.orm import sessionmaker
 from app.core.authentication import get_authenticated_identity, get_current_user
 from app.core.database import get_db_session, get_engine
 from app.main import app
-from app.models import Conversation, Task, ToolExecution, User
+from app.models import Conversation, Message, Task, ToolExecution, User
 from app.services.task_progress_service import TRACKING, owned_task, persist_progress, reconcile
 
 
@@ -30,6 +30,7 @@ class TaskProgressIntegrationTests(unittest.TestCase):
             owner=db.get(Conversation,task.conversation_id).user_id
             conversation_id=task.conversation_id
             before=db.query(ToolExecution).filter_by(task_id=identity).count()
+            expected_messages=[str(row.id) for row in db.query(Message).filter_by(conversation_id=conversation_id).order_by(Message.created_at,Message.id).limit(100).all()]
         def user(authorization:str=Header(default='')):return SimpleNamespace(id=owner if authorization=='Bearer owner' else uuid4())
         def session():
             with self.factory() as db:yield db
@@ -43,9 +44,9 @@ class TaskProgressIntegrationTests(unittest.TestCase):
                     restored=client.get(f'/api/v1/agent/tasks/{identity}',headers=headers)
                     self.assertEqual(restored.status_code,200)
                     self.assertEqual(restored.json()['conversation_id'],str(conversation_id))
-                    response=client.get(f'/api/v1/conversations/{conversation_id}/messages',headers=headers)
+                    response=client.get(f'/api/v1/conversations/{conversation_id}/messages?limit=100',headers=headers)
                     self.assertEqual(response.status_code,200);self.assertEqual(response.headers['cache-control'],'no-store')
-                    self.assertEqual(len(response.json()),2)
+                    self.assertEqual([row['id'] for row in response.json()],expected_messages)
                     self.assertTrue(any(row['content']==restored.json()['result']['response'] for row in response.json()))
                     tasks=client.get('/api/v1/agent/tasks',params={'conversation_id':str(conversation_id)},headers=headers).json()
                     self.assertIn(str(identity),[row['id'] for row in tasks])

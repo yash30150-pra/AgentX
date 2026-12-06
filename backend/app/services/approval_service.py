@@ -11,6 +11,7 @@ def decide(db: Session, approval_id, approved: bool, actor, reason: str | None =
             .join(Task, Approval.task_id == Task.id)
             .join(Conversation, Task.conversation_id == Conversation.id)
             .filter(Approval.id == approval_id, Conversation.user_id == actor)
+            .populate_existing()
             .with_for_update(of=(Approval, Task, Conversation))
             .one_or_none())
         if item is None:
@@ -46,6 +47,9 @@ def decide(db: Session, approval_id, approved: bool, actor, reason: str | None =
             task.result = {"approved_action": item.action_type, "execution": "not_executed"}
         else:
             task.status = "rejected"
+            from app.models import SandboxWorkflow
+            workflow=db.query(SandboxWorkflow).filter_by(approval_id=item.id,task_id=task.id,user_id=actor).one_or_none()
+            if workflow is not None and workflow.status=='awaiting_approval':workflow.status='rejected'
         db.commit()
         return item
     except Exception:

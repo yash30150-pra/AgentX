@@ -32,6 +32,8 @@ def displayed_status(workflow_status: str, approval_status: str, job_status: str
     """Show durable execution state without changing the underlying records."""
     if workflow_status == 'completed':
         return 'completed'
+    if workflow_status in {'failed','expired','rejected','cancelled','review_required'}:
+        return workflow_status
     if job_status in {'failed', 'cancelled', 'processing'}:
         return job_status
     if approval_status == 'rejected':
@@ -52,7 +54,8 @@ def describe(db: Session, workflow: SandboxWorkflow):
         status="outcome_unverified"
     return {"id":workflow.id,"mode":"SANDBOX","objective":workflow.objective,"status":status,
             "approval_id":workflow.approval_id,"approval_status":approval.status,"approval_expires_at":workflow.approval_expires_at,"action":approval.action_payload,"plan":workflow.plan,
-            "job": {"status":job.status,"attempts":job.attempts,"error_code":job.error_code} if job else None,
+            "job": {"status":job.status,"attempts":job.attempts,"error_code":job.error_code,
+                    "next_attempt_at":job.next_attempt_at,"lease_expires_at":job.lease_expires_at,"max_attempts":3} if job else None,
             "draft": {"id":draft.id,"recipient":draft.recipient,"subject":draft.subject,"body":draft.body} if draft else None,
             "outbox": {"id":outbox.id,"recipient":outbox.recipient,"subject":outbox.subject,"body":outbox.body} if outbox else None,
             "lead": {"id":lead.id,"company":lead.company,"notes":lead.notes} if lead else None}
@@ -102,3 +105,9 @@ def checkpoint_status(workflow_id: UUID, db: Session = Depends(get_db_session), 
 @router.post("/{workflow_id}/cancel-missing-checkpoint",dependencies=[Depends(enabled)])
 def cancel_missing(workflow_id: UUID, db: Session = Depends(get_db_session), user=Depends(get_current_user)):
     return describe(db,cancel_missing_checkpoint(db,user.id,workflow_id))
+
+
+@router.post('/{workflow_id}/reconcile',dependencies=[Depends(enabled)])
+def reconcile(workflow_id:UUID,db:Session=Depends(get_db_session),user=Depends(get_current_user)):
+    from app.services.sandbox_reconciliation_service import reconcile_workflow
+    return reconcile_workflow(db,user.id,workflow_id)

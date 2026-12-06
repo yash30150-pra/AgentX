@@ -38,9 +38,11 @@ def claim_job(db: Session, *, workflow_id=None):
     now=db.execute(select(func.clock_timestamp())).scalar_one()
     exhausted_query=db.query(SandboxExecutionJob).filter(SandboxExecutionJob.status=="processing",SandboxExecutionJob.lease_expires_at<=now,SandboxExecutionJob.attempts>=MAX_ATTEMPTS)
     if workflow_id is not None: exhausted_query=exhausted_query.filter_by(workflow_id=workflow_id)
-    exhausted=exhausted_query.with_for_update(skip_locked=True).all()
+    exhausted=exhausted_query.order_by(SandboxExecutionJob.id).limit(100).with_for_update(skip_locked=True).all()
     for item in exhausted:
         item.status="failed"; item.error_code="attempts_exhausted"; item.lease_token=None; item.lease_expires_at=None
+        from app.services.sandbox_reconciliation_service import settle_failure
+        settle_failure(db,item,'attempts_exhausted')
     eligible=or_(and_(SandboxExecutionJob.status=="pending",or_(SandboxExecutionJob.next_attempt_at.is_(None),SandboxExecutionJob.next_attempt_at<=now)),and_(SandboxExecutionJob.status=="processing",SandboxExecutionJob.lease_expires_at<=now))
     query=db.query(SandboxExecutionJob).filter(eligible,SandboxExecutionJob.attempts<MAX_ATTEMPTS)
     if workflow_id is not None: query=query.filter_by(workflow_id=workflow_id)
@@ -50,6 +52,22 @@ def claim_job(db: Session, *, workflow_id=None):
     token=uuid4(); job.status="processing"; job.attempts+=1; job.lease_token=token; job.lease_expires_at=now+timedelta(seconds=LEASE_SECONDS); job.error_code=None
     result=(job.id,job.workflow_id,job.user_id,token)
     db.commit(); return result
+
+
+def record_claim_failure(db,job_id,token,error):
+    """One fenced failure transition, shared by worker and explicit resume."""
+    _,category,retryable=failure_details(error)
+    db.rollback()
+    job=db.query(SandboxExecutionJob).filter_by(id=job_id).with_for_update().populate_existing().one_or_none()
+    if job is not None and job.status=='processing' and job.lease_token==token:
+        now=db.scalar(select(func.clock_timestamp()))
+        job.status='failed' if not retryable or job.attempts>=MAX_ATTEMPTS else 'pending'
+        job.next_attempt_at=now+timedelta(seconds=5*job.attempts) if job.status=='pending' else None
+        job.error_code=category;job.lease_token=None;job.lease_expires_at=None
+        if job.status=='failed':
+            from app.services.sandbox_reconciliation_service import settle_failure
+            settle_failure(db,job,category)
+        db.commit()
 
 
 def run_one(factory, *, workflow_id=None) -> bool:
@@ -73,11 +91,5 @@ def run_one(factory, *, workflow_id=None) -> bool:
         status,category,retryable=failure_details(exc)
         logger.warning('sandbox_job_execution_failed job_id=%s workflow_id=%s operation_id=%s attempt=%s max_attempts=%s http_status=%s category=%s retryable=%s type=%s',job_id,workflow_id,operation_id,attempt,MAX_ATTEMPTS,status,category,retryable,type(exc).__name__)
         with factory() as db:
-            job=db.query(SandboxExecutionJob).filter_by(id=job_id).with_for_update().one_or_none()
-            if job is not None and job.status=="processing" and job.lease_token==token:
-                now=db.execute(select(func.clock_timestamp())).scalar_one()
-                job.status="failed" if not retryable or job.attempts>=MAX_ATTEMPTS else "pending"
-                job.next_attempt_at=now+timedelta(seconds=5*job.attempts) if job.status=="pending" else None
-                job.error_code=category; job.lease_token=None; job.lease_expires_at=None
-                db.commit()
+            record_claim_failure(db,job_id,token,exc)
     return True

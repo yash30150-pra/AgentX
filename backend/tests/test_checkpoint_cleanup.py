@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock
-from uuid import uuid4
+from uuid import UUID, uuid4
 from app.services.checkpoint_cleanup_service import clean_isolated_orphans
 
 
@@ -27,7 +27,7 @@ class CheckpointCleanupTests(unittest.TestCase):
                 result.all.return_value=rows
                 return result
             conn.execute.side_effect=execute
-            result=clean_isolated_orphans(engine,apply=apply)
+            result=clean_isolated_orphans(engine,apply=apply,thread_ids=[UUID(old)] if apply else None)
             self.assertEqual(result,{'eligible_threads':1,'deleted_threads':int(apply)})
             deletes=[call for call in conn.execute.call_args_list if str(call.args[0]).startswith('DELETE')]
             self.assertEqual(len(deletes),3 if apply else 0)

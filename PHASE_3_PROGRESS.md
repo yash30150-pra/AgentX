@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Core backend controlled-sandbox acceptance - 2026-12-06
+
+Completed terminal job/workflow/task alignment, bounded manual resume through the worker claim path, conservative owner-scoped no-replay reconciliation, approval rejection/expiration integration, explicit orphan-checkpoint UUID selection, observed worker connection/queue readiness and operational UI controls. Full isolated backend regression passed 300 distinct tests with zero skips/failures; eight affected frontend tests, final targeted operational checks, migration/model checks, compilation, Compose validation and current Docker image builds passed. No continuous worker/container was started and no remote database or sensitive default changed. Final frontend integration can proceed for the controlled scope; production/manual acceptance remains open. See deliverables/BACKEND_OPERATIONAL_ACCEPTANCE.md for the single application checklist and full classification, and PROJECT_COMPLETION.md for exact evidence.
+
 ## External provider controlled read-only closeout - 2026-12-06
 
 Existing Tavily, exact HubSpot company and Resend delivery reads now support separately consented bounded specialist evidence review, saved source/record snapshots and owner-scoped restoration. The existing provider form is integrated once in Workspace with masked ephemeral credentials and stale-response protection. Fixed numeric consent acceptance and credential-echo handling. Consolidated verification passed 34 backend tests and 12 frontend tests; final seven-case persistence rerun, build/compilation and diff checks passed. Providers/Gemini/upstream identity were mocked; prior operator live Tavily and Resend evidence was reused. Live HubSpot remains blocked by provider signup requirements; new browser/specialist-review acceptance, live Storage deletion and production deployment acceptance remain open. No default gates, environment files, migrations, remote data, live mutations or continuous worker changed. See deliverables/PROVIDER_ACCEPTANCE.md and PROJECT_COMPLETION.md.

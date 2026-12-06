@@ -138,7 +138,10 @@ def cancel_missing_checkpoint(db: Session, owner: UUID, workflow_id: UUID) -> Sa
         task=db.get(Task,workflow.task_id)
         if approval is None or approval.status != "approved" or approval.approved_by != str(owner):
             raise HTTPException(409,"Workflow approval is no longer valid.")
-        if workflow.status != "awaiting_approval" or task is None or task.status != "awaiting_execution":
+        unfinished=workflow.status=='awaiting_approval' and task is not None and task.status=='awaiting_execution'
+        failed_missing=(workflow.status=='failed' and task is not None and task.status=='failed' and job is not None
+                        and job.status=='failed' and job.error_code=='checkpoint_unavailable')
+        if not (unfinished or failed_missing):
             raise HTTPException(409,"Workflow requires manual review.")
         if job is not None and job.status not in {"pending","processing","failed"}:
             raise HTTPException(409,"Workflow requires manual review.")
@@ -276,7 +279,7 @@ def cancel_pending_workflow(db: Session, owner: UUID, workflow_id: UUID) -> Sand
         raise HTTPException(500,"Sandbox workflow could not be cancelled.") from None
 
 
-def resume_workflow(db: Session, owner: UUID, workflow_id: UUID, *, claim: tuple[UUID, UUID] | None = None) -> SandboxWorkflow:
+def _resume_claimed_workflow(db: Session, owner: UUID, workflow_id: UUID, *, claim: tuple[UUID, UUID] | None = None) -> SandboxWorkflow:
     try:
         job = db.query(SandboxExecutionJob).filter_by(workflow_id=workflow_id,user_id=owner).with_for_update().one_or_none()
         now=db.execute(select(func.clock_timestamp())).scalar_one()
@@ -303,6 +306,17 @@ def resume_workflow(db: Session, owner: UUID, workflow_id: UUID, *, claim: tuple
             return workflow
         if workflow.status == "cancelled" or (job is not None and job.status == "cancelled"):
             raise HTTPException(409,"Sandbox workflow was cancelled.")
+        if job is None:
+            raise HTTPException(409,'Execution job is missing; manual reconciliation is required.')
+        from app.services.sandbox_job_service import MAX_ATTEMPTS
+        if job.status not in {'pending','processing'} or (claim is None and job.attempts>=MAX_ATTEMPTS):
+            raise HTTPException(409,'Workflow requires reconciliation before another execution.')
+        if workflow.status in {'failed','expired','rejected','review_required'} or (job is not None and job.status=='failed'):
+            raise HTTPException(409,'Workflow requires reconciliation before another execution.')
+        if (db.query(ToolExecution.id).filter_by(task_id=task.id).first() is not None
+                or db.query(SandboxLead.id).filter_by(workflow_id=workflow.id).first() is not None
+                or db.query(SandboxOutbox.id).filter_by(workflow_id=workflow.id).first() is not None):
+            raise HTTPException(409,'Existing execution evidence requires manual review before any replay.')
         if approval.status != "approved" or approval.approved_by != str(owner):
             raise HTTPException(409,"Workflow requires approval from its owner.")
         if workflow.approval_expires_at is None or workflow.approval_expires_at <= now:
@@ -350,3 +364,26 @@ def resume_workflow(db: Session, owner: UUID, workflow_id: UUID, *, claim: tuple
         db.rollback()
         logger.error("sandbox_workflow_resume_failed type=%s",type(exc).__name__)
         raise HTTPException(500,"Sandbox workflow could not be resumed.") from None
+
+
+def resume_workflow(db: Session, owner: UUID, workflow_id: UUID, *, claim: tuple[UUID, UUID] | None = None) -> SandboxWorkflow:
+    """Explicit resume uses the same bounded claim/backoff/fencing as the worker."""
+    if claim is not None:return _resume_claimed_workflow(db,owner,workflow_id,claim=claim)
+    workflow=owned_workflow(db,owner,workflow_id)
+    if workflow.status=='completed':return _resume_claimed_workflow(db,owner,workflow_id)
+    if workflow.status in {'failed','expired','rejected','review_required','cancelled'}:
+        raise HTTPException(409,'Workflow requires reconciliation before another execution.')
+    approval=db.get(Approval,workflow.approval_id)
+    if approval is None or approval.status!='approved' or approval.approved_by!=str(owner):
+        raise HTTPException(409,'Workflow requires approval from its owner.')
+    job=db.query(SandboxExecutionJob).filter_by(workflow_id=workflow_id,user_id=owner).one_or_none()
+    if job is None:raise HTTPException(409,'Execution job is missing; manual reconciliation is required.')
+    from app.services.sandbox_job_service import claim_job,record_claim_failure,failure_details
+    claimed=claim_job(db,workflow_id=workflow_id)
+    if claimed is None:raise HTTPException(409,'Execution is active, waiting for retry or requires reconciliation.')
+    try:return _resume_claimed_workflow(db,owner,workflow_id,claim=(claimed[0],claimed[3]))
+    except Exception as exc:
+        _,code,retryable=failure_details(exc)
+        logger.warning('sandbox_manual_resume_failed workflow_id=%s job_id=%s category=%s retryable=%s type=%s',workflow_id,claimed[0],code,retryable,type(exc).__name__)
+        record_claim_failure(db,claimed[0],claimed[3],exc)
+        raise

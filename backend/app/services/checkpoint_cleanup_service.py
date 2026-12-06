@@ -14,6 +14,8 @@ def clean_isolated_orphans(engine, *, apply=False, minimum_age_hours=24, thread_
     if thread_ids is not None:
         if not thread_ids or len(thread_ids)>100 or any(not isinstance(value,UUID) for value in thread_ids):
             raise ValueError('Select between one and 100 UUID threads')
+    if apply and thread_ids is None:
+        raise ValueError('Explicit reviewed thread UUIDs are required for checkpoint deletion')
     cutoff = datetime.now(timezone.utc) - timedelta(hours=minimum_age_hours)
     with engine.begin() as conn:
         if tuple(conn.execute(text('select current_database(),current_user')).one()) != ('agentx_test','agentx_test'):

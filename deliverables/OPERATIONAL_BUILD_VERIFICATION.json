@@ -1,0 +1,11 @@
+{
+  "scope": "Current source image builds only; unique temporary tags; no containers, databases or workers started",
+  "backend_build": true,
+  "frontend_build": true,
+  "compose_validation": true,
+  "frontend_auth_runtime_verified": false,
+  "runtime_verified": false,
+  "temporary_tag_cleanup": "Only unique tags created by the verification commands were removed; no existing tags, service containers or volumes were modified.",
+  "final_recovery_delta_backend_rebuild": true,
+  "final_execution_control_frontend_rebuild": true
+}

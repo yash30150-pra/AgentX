@@ -109,7 +109,7 @@ class BidirectionalIsolationTests(unittest.TestCase):
                             queue=client.get("/api/v1/sandbox/queue",headers=headers)
                             self.assertEqual(queue.status_code,200)
                             self.assertEqual(queue.json()["completed"],2)
-                            self.assertEqual(queue.json()["worker_status"],"unknown")
+                            self.assertEqual(queue.json()["worker_status"],"not_observed")
                             self.assertEqual(client.get(f"/api/v1/documents/{own['document']}",headers=headers).status_code,200)
                             self.assertEqual(client.get(f"/api/v1/documents/{foreign['document']}",headers=headers).status_code,404)
                             self.assertEqual(client.post(f"/api/v1/documents/{foreign['document']}/process",headers=headers).status_code,404)

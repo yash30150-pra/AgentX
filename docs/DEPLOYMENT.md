@@ -128,7 +128,13 @@ The Compose files are not a production deployment. Before public exposure,
 complete authorization and isolation testing, safe checkpoint cleanup and
 reconciliation, worker monitoring and supervision, secret-management and
 rotation, TLS and reverse-proxy review, dependency auditing, RAG evaluation,
-provider verification, and a tested disaster-recovery procedure. The API and
-worker do not provide a verified worker-health endpoint or metrics here. The
+provider verification, and a tested disaster-recovery procedure. The API now provides dependency readiness and observed worker database-session presence; this is not a responsiveness guarantee or fleet metrics system. The
 proxy upload ceiling is 11 MiB and must be reviewed alongside configured backend
 upload limits. Never enable real provider mutations merely to test deployment.
+
+
+## Current controlled-backend verification
+
+See [the consolidated operational acceptance report](../deliverables/BACKEND_OPERATIONAL_ACCEPTANCE.md) for current build/test evidence and the single remaining manual checklist. Docker image builds for the current code passed under unique temporary tags, which were removed without touching existing containers, volumes or test data. No containers or continuous workers were started for that build check. Earlier host TLS/proxy/restart smoke success is historical and does not certify this updated runtime. Do not start the full disposable smoke worker under an instruction requiring all continuous workers to stay stopped; obtain the appropriate separately scoped runtime acceptance first.
+
+A continuous worker reserves one extra PostgreSQL connection for its presence marker. Account for API, worker, checkpoint and migration sessions when sizing Supabase pool limits. Marker presence only means the session holds the marker; it cannot establish responsiveness or progress. Scoped --once workers intentionally do not advertise global availability. The authenticated queue exposes retry/expiry information; terminal and uncertain operations require review instead of uncontrolled replay. No migration or checkpoint setup runs on application startup.

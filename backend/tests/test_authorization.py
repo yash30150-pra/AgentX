@@ -15,6 +15,10 @@ class AuthorizationTests(unittest.TestCase):
         self.owner = SimpleNamespace(id=uuid.uuid4())
         self.other = SimpleNamespace(id=uuid.uuid4())
 
+    def refresh_query(self,db):
+        query=db.query.return_value.join.return_value.join.return_value.filter.return_value
+        query.populate_existing.return_value=query
+
     def test_conversation_creation_uses_authenticated_identity(self):
         with patch.object(conversations, "create", return_value=object()) as create:
             conversations.create_conversation(ConversationCreate(title="test", user_id=self.other.id), Mock(), self.owner)
@@ -29,6 +33,7 @@ class AuthorizationTests(unittest.TestCase):
 
     def test_approval_rejects_unowned_before_decision(self):
         db = Mock()
+        self.refresh_query(db)
         db.query.return_value.join.return_value.join.return_value.filter.return_value.with_for_update.return_value.one_or_none.return_value = None
         with self.assertRaises(HTTPException) as raised:
             decide(db, uuid.uuid4(), True, self.owner.id)
@@ -45,6 +50,7 @@ class AuthorizationTests(unittest.TestCase):
 
     def test_locked_pending_approval_updates_task_and_actor(self):
         db = Mock()
+        self.refresh_query(db)
         item = SimpleNamespace(status="pending", task_id=uuid.uuid4(), action_type="send_email", approved_by=None, rejection_reason=None)
         task = SimpleNamespace(status="awaiting_approval", result=None)
         db.query.return_value.join.return_value.join.return_value.filter.return_value.with_for_update.return_value.one_or_none.return_value = item
@@ -58,6 +64,7 @@ class AuthorizationTests(unittest.TestCase):
 
     def test_decided_approval_returns_conflict_and_rolls_back(self):
         db = Mock()
+        self.refresh_query(db)
         item = SimpleNamespace(status="approved")
         db.query.return_value.join.return_value.join.return_value.filter.return_value.with_for_update.return_value.one_or_none.return_value = item
         with self.assertRaises(HTTPException) as raised:

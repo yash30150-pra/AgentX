@@ -22,3 +22,11 @@ def database_health():
     if not connected:
         return {"status": "disconnected", "message": message}
     return {"status": "connected", "message": message}
+
+
+@router.get('/health/readiness',summary='Observed dependency readiness; providers are not called')
+def observed_readiness():
+    from fastapi.responses import JSONResponse
+    from app.services.operational_health_service import readiness
+    result=readiness()
+    return JSONResponse(result,status_code=200 if result['status']=='ready' else 503)

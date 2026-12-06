@@ -18,7 +18,7 @@ from unittest.mock import Mock, patch
 
 from fastapi import Header, HTTPException
 from fastapi.testclient import TestClient
-from sqlalchemy import event, text
+from sqlalchemy import event, text, func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
@@ -577,7 +577,8 @@ class IsolatedPostgresTests(unittest.TestCase):
             self.assertEqual(db.query(SandboxLead).filter_by(workflow_id=workflow_id).count(),0)
             decide(db,approval_id,True,owner)
         outcomes=self.race(lambda db: resume_workflow(db,owner,workflow_id).status,lambda db: resume_workflow(db,owner,workflow_id).status)
-        self.assertEqual(outcomes,["completed","completed"])
+        self.assertGreaterEqual(outcomes.count('completed'),1)
+        self.assertTrue(set(outcomes).issubset({'completed',409}))
         with self.factory() as db:
             lead=db.query(SandboxLead).filter_by(workflow_id=workflow_id,user_id=owner).one()
             self.assertEqual(lead.company,"Example Company")
@@ -634,7 +635,7 @@ class IsolatedPostgresTests(unittest.TestCase):
                     other_queue=client.get("/api/v1/sandbox/queue",headers={"Authorization":"Bearer other"})
                     self.assertEqual(owner_queue.status_code,200)
                     self.assertEqual(owner_queue.json()["completed"],1)
-                    self.assertEqual(owner_queue.json()["worker_status"],"unknown")
+                    self.assertEqual(owner_queue.json()["worker_status"],"not_observed")
                     self.assertEqual(other_queue.json()["completed"],0)
                     lead_id=done.json()["lead"]["id"]
                     self.assertEqual(client.get(f"/api/v1/sandbox/leads/{lead_id}",headers={"Authorization":"Bearer owner"}).status_code,200)
@@ -684,6 +685,10 @@ class IsolatedPostgresTests(unittest.TestCase):
         with self.factory() as db:
             self.assertEqual(db.query(SandboxLead).filter_by(workflow_id=workflow_id).count(),0)
             self.assertNotEqual(db.get(SandboxWorkflow,workflow_id).status,"completed")
+            with self.assertRaises(HTTPException) as waiting:resume_workflow(db,owner,workflow_id)
+            self.assertEqual(waiting.exception.status_code,409)
+            db.query(SandboxExecutionJob).filter_by(workflow_id=workflow_id).update({'next_attempt_at':func.now()-text("interval '1 second'")})
+            db.commit()
             self.assertEqual(resume_workflow(db,owner,workflow_id).status,"completed")
             self.assertEqual(db.query(SandboxLead).filter_by(workflow_id=workflow_id).count(),1)
 
