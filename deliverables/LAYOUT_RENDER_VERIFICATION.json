@@ -21,6 +21,25 @@
       "all_nine_direct_views": true,
       "back_forward_top": true,
       "refresh_top": true,
+      "theme_light_verified": true,
+      "theme_dark_verified": true,
+      "theme_system_verified": true,
+      "light_selection": {
+        "theme": "light",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(23, 32, 51)"
+      },
+      "dark_selection": {
+        "theme": "dark",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(240, 244, 252)"
+      },
+      "system_selection": {
+        "theme": "dark",
+        "checked": "true"
+      },
       "screenshot": "deliverables/screenshots/synthetic-layout-1440.png"
     },
     {
@@ -42,6 +61,25 @@
       "all_nine_direct_views": true,
       "back_forward_top": true,
       "refresh_top": true,
+      "theme_light_verified": true,
+      "theme_dark_verified": true,
+      "theme_system_verified": true,
+      "light_selection": {
+        "theme": "light",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(23, 32, 51)"
+      },
+      "dark_selection": {
+        "theme": "dark",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(240, 244, 252)"
+      },
+      "system_selection": {
+        "theme": "dark",
+        "checked": "true"
+      },
       "screenshot": "deliverables/screenshots/synthetic-layout-768.png"
     },
     {
@@ -63,6 +101,25 @@
       "all_nine_direct_views": true,
       "back_forward_top": true,
       "refresh_top": true,
+      "theme_light_verified": true,
+      "theme_dark_verified": true,
+      "theme_system_verified": true,
+      "light_selection": {
+        "theme": "light",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(23, 32, 51)"
+      },
+      "dark_selection": {
+        "theme": "dark",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(240, 244, 252)"
+      },
+      "system_selection": {
+        "theme": "dark",
+        "checked": "true"
+      },
       "screenshot": "deliverables/screenshots/synthetic-layout-390.png"
     },
     {
@@ -84,6 +141,25 @@
       "all_nine_direct_views": true,
       "back_forward_top": true,
       "refresh_top": true,
+      "theme_light_verified": true,
+      "theme_dark_verified": true,
+      "theme_system_verified": true,
+      "light_selection": {
+        "theme": "light",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(23, 32, 51)"
+      },
+      "dark_selection": {
+        "theme": "dark",
+        "checked": "true",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(240, 244, 252)"
+      },
+      "system_selection": {
+        "theme": "dark",
+        "checked": "true"
+      },
       "screenshot": "deliverables/screenshots/synthetic-layout-320.png"
     }
   ]

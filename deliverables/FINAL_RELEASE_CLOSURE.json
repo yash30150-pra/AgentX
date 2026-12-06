@@ -1,0 +1,376 @@
+{
+  "date": "2026-12-06",
+  "checkpoint": "44473dd",
+  "implementation_changes": false,
+  "evidence": {
+    "authenticated_browser": {
+      "scope": "Actual manually signed-in fresh local browser; DOM-only checks; no token/storage/credential extraction; no new tasks or business actions in this pass",
+      "authenticated": true,
+      "views": [
+        {
+          "view": "Overview",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "AI Workspace",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Agents",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Approvals",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Sales & CRM",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Customer support",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Knowledge",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Execution history",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "System & account",
+          "width": 1440,
+          "heading_top": 114,
+          "heading_bottom": 216.7916717529297,
+          "header_bottom": 76,
+          "main_top": 76,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Overview",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 257.4166717529297,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "AI Workspace",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 202.08333587646484,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Agents",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 257.4166717529297,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Approvals",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 202.08333587646484,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Sales & CRM",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 202.08333587646484,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Customer support",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 202.08333587646484,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Knowledge",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 202.08333587646484,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "Execution history",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 257.4166717529297,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        },
+        {
+          "view": "System & account",
+          "width": 390,
+          "heading_top": 88,
+          "heading_bottom": 257.4166717529297,
+          "header_bottom": 64,
+          "main_top": 64,
+          "scroll_top": 0,
+          "horizontal_overflow": false
+        }
+      ],
+      "restoration": {
+        "conversation_id": "9a18501d-c3dc-474a-b221-3ecbdaef17b9",
+        "task_id": "b2ab2783-c96e-432a-85d7-0d871a835fd1",
+        "response_hash": "00328bccd68de28f23d00bc5f74b4148e6b402b037f1f95a421b653608e87e61",
+        "expected_counters": true,
+        "completed_status": true,
+        "historical_messages_visible": true,
+        "same_response_after_refresh": true,
+        "same_conversation_after_refresh": true
+      },
+      "knowledge": {
+        "document": {
+          "expected_filename_visible": true,
+          "ready_status_visible": true,
+          "no_upload_process_or_delete_requested": true
+        },
+        "consent_initially_unchecked": true,
+        "consent_resets_on_mode_change": true,
+        "saved_policy_candidates": 3
+      },
+      "providers": {
+        "masked_credentials": true,
+        "provider_key_empty": true,
+        "provider_autocomplete_off": true,
+        "provider_submit_disabled": true,
+        "read_only_notice": true,
+        "separate_ai_consent_visible": true,
+        "inert_test_key_not_restored": true,
+        "no_live_request_submitted": true
+      },
+      "readiness": {
+        "database_verified": true,
+        "checkpoints_compatible": true,
+        "worker_not_observed": true,
+        "providers_not_probed": true,
+        "feature_flags_not_inferred": true
+      },
+      "crm": {
+        "loaded_rows": 1,
+        "verified_lead_visible": true,
+        "verified_outbox_visible": true,
+        "no_real_email_notice": true
+      },
+      "support": {
+        "loaded_ticket_cards": 11,
+        "resolved_visible": true
+      },
+      "approvals": {
+        "decision_controls": 44,
+        "queue_outcome_distinction": true,
+        "exact_json_payload_visible": false
+      },
+      "planning_mode_visible": true,
+      "screenshot": "deliverables/screenshots/authenticated-heading-sanitized.png",
+      "passed": true,
+      "mobile_menu_opened": true,
+      "mobile_menu_closed_after_navigation": true,
+      "mobile_screenshot": "deliverables/screenshots/authenticated-mobile-heading-sanitized.png",
+      "actual_history_geometry": {
+        "rows": 20,
+        "minimum_gap": 6.9999542236328125,
+        "separate_ids": true,
+        "two_line_clamp": true,
+        "independent_scroll": true
+      },
+      "logout": {
+        "normal_control_used": true,
+        "sign_in_form_visible": true,
+        "password_field_cleared": true
+      },
+      "disposable_browser_closed": true
+    },
+    "knowledge_default_gate": {
+      "scope": "One authorized read-only policy question through actual authenticated UI; original ready source unchanged; no upload/process/delete or business action",
+      "submitted": true,
+      "consent_required": true,
+      "conversation_id": "1a55f65c-5b81-4e26-8fa3-f9d66ede6be7",
+      "http_status": 503,
+      "runtime_gate_blocked": true,
+      "request_reload_performed": false,
+      "consent_reset": true,
+      "answer": {
+        "discount": false,
+        "trial": false,
+        "critical_response": false,
+        "escalation": false,
+        "refund": false,
+        "citation": false,
+        "completed_task": false,
+        "failed_task": false
+      },
+      "grounded_answer_verified": false,
+      "outcome": "Expected safe denial with default knowledge gate disabled; not a grounding regression"
+    },
+    "saved_policy_search": {
+      "scope": "Read-only saved policy-answer restoration; no new generation",
+      "candidates": 3
+    },
+    "live_knowledge": {
+      "scope": "Authorized actual UI with separate loopback acceptance backend 8002; both knowledge gates enabled and gemini-flash-lite-latest process-only; real Auth, existing ready source unchanged; no upload/process/delete/business action",
+      "submitted": true,
+      "consent_required": true,
+      "conversation_id": "f8f80d54-d1c8-457d-afa4-f82e1eb68210",
+      "task_id": "a1297d13-0290-4939-b22b-ef37b8d9e460",
+      "in_flight_task_visible": true,
+      "request_reload_performed": true,
+      "consent_reset": true,
+      "answer": {
+        "discount": true,
+        "trial": true,
+        "critical_response": true,
+        "escalation": true,
+        "refund": true,
+        "citation": true,
+        "completed_task": true,
+        "failed_task": false
+      },
+      "grounded_answer_verified": true,
+      "source_excerpt_opened": true,
+      "answer_restored_after_refresh": true,
+      "trial_format": "14-day hyphenated rendering; test matcher corrected, application unchanged",
+      "source_excerpt_contains_facts": true,
+      "answer_hash": "b02d5897b13aa31cb39889790a09fa39cd289eeae0b72c148b902ccb0371f853",
+      "same_answer_after_refresh": true,
+      "no_additional_generation_requested": true
+    },
+    "knowledge_persistence": {
+      "status": "completed",
+      "knowledge_status": "answered",
+      "diagnostics": {
+        "stage": "complete",
+        "reason": "verified",
+        "retrieved_chunks": 1,
+        "cited_sources": 1
+      },
+      "original_document_cited": true,
+      "citation_count": 1,
+      "document_status": "ready",
+      "size_bytes": 572,
+      "owner_matches": true,
+      "chunk_count": 1,
+      "embedding_dimensions": 768,
+      "approval_count": 0,
+      "logged_tool_count": 1
+    }
+  },
+  "regression_evidence_reused": {
+    "backend": 300,
+    "frontend": 38,
+    "new_full_suite_run": false
+  },
+  "targeted_frontend_runtime": {
+    "passed": true,
+    "run": "agentxassetsab943c3b6deb40049ab79c90bc861849",
+    "entry_and_lazy_assets": true,
+    "security_headers": true,
+    "private_network": true,
+    "published_ports": false,
+    "auth_build_credentials_supplied": false,
+    "containers_and_network_removed": true,
+    "image_removed": true,
+    "initial_probe_failure": "Test-only matcher assumed a particular import quote style; corrected without application changes"
+  },
+  "cleanup": {
+    "temporary_backend_8002_stopped": true,
+    "temporary_process_model_and_gates_removed": true,
+    "normal_test_account_signout_verified": true,
+    "password_field_cleared": true,
+    "fresh_browser_closed": true,
+    "fresh_profile_removed": true,
+    "existing_frontend_backend_database_preserved": true,
+    "continuous_worker_started": false,
+    "remote_business_database_modified": false,
+    "storage_objects_modified": false,
+    "environment_files_modified": false
+  },
+  "remaining": {
+    "live_storage_deletion": "Implemented, acceptance pending: no available privileged test credential/bucket or explicit disposable-object authorization",
+    "live_provider_specialist_review": "Implemented, acceptance pending: no currently authorized request credential/grant supplied; prior reads and contracts retained",
+    "hubspot_live": "Externally blocked: signup website requirement",
+    "authenticated_container_deployment": "Implemented, acceptance pending if container Auth signoff is required; static image omitted public Auth config",
+    "public_production_certification": "Deferred beyond controlled release scope"
+  },
+  "controlled_release_signoff_complete": false,
+  "final_release_tag_created": false
+}

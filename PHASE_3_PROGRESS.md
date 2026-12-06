@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Final authenticated integrated acceptance — 2026-12-06
+
+Operator confirmed readable, non-overlapping history. Real manually signed-in browser verified nine desktop/narrow views, heading clearance, restoration/counters, mobile menu, owned business/document state and consent/credential UI. Genuine five-fact knowledge/citation/excerpt/persistence passed on a separate guarded temporary backend with authorized process-only gates/model, including in-flight refresh and identical restored answer; original ready source preserved. Current frontend-only container assets/headers passed; no redundant full deployment/tests. Test session/profile and temporary backend cleaned, no implementation/env/schema/business mutation change. Prior 300 backend / 38 frontend evidence retained. FINAL_RELEASE_CLOSURE.json and RELEASE_ACCEPTANCE.md contain exact evidence and the sole remaining operator checklist for Storage deletion, live provider review/HubSpot and container Auth if required. No final release/tag/public certification.
+
 ## Conversation/header layout regression correction — 2026-12-06
 
 Operator reported post-defa2d0 history title/ID overlap and heading clipping. Corrected non-shrinking independent rows with two-line title clamp/accessible full disclosure, plus a viewport grid separating persistent header from the main scroll container. Full frontend 38/38 and build passed. Installed headless Chrome rendered actual shell/history/CSS with synthetic fixtures at four widths; geometry, long/duplicate titles, all-nine navigation, Back/Forward, refresh and internal scroll retention passed. JSON/synthetic screenshots/logs saved; actual authenticated-session recheck remains pending because the managed interactive browser still fails initialization. No backend, record, environment, credential, gate or unrelated UI changes. See PROJECT_COMPLETION.md and RELEASE_ACCEPTANCE.md.

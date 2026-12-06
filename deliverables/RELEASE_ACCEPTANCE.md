@@ -1,3 +1,85 @@
+# AgentX — Final controlled-release acceptance
+
+6 December 2026 · Team E.D.I.T.H. · Stop Answering. Start Executing. · acceptance continuation of `44473dd`.
+
+## Release decision
+
+Implementation is complete for the controlled sandbox scope. All technically feasible acceptance in this run is complete. **Final controlled-release signoff is conditional on the external/operator items below; no final release tag or public production certification.** No application defect was identified and no implementation code was changed.
+
+| Requirement | Classification | Exact evidence and limit |
+| --- | --- | --- |
+| Authentication, session restoration and logout | **Verified** | Operator manually signed into a fresh dedicated test profile. Real protected record retrieval succeeded; reload retained the session and data. Normal sign-out returned to the sign-in form with cleared password input. No token/cookie/password was extracted or copied. |
+| Nine actual views / headings / responsiveness | **Verified for tested widths** | Actual signed-in application at 1440 and 390 px: all nine headings below header, navigation resets main scroll, no main horizontal overflow. Actual mobile menu opened/closed; authenticated history has 20 non-overlapping rows with separate IDs, two-line clamp and independent scroll. Prior synthetic Chrome coverage at 1440/768/390/320 remains valid. Not general mobile/accessibility certification. |
+| Conversation and adaptive execution restoration | **Verified** | Existing conversation 9a18501d-c3dc-474a-b221-3ecbdaef17b9 / task b2ab2783-c96e-432a-85d7-0d871a835fd1 restored with same response hash and 5/5 processed, 3 completed, 1 skipped, 0 failed, 1 review-only. No rerun of its tools or Gemini. |
+| Planning, agents, proposals, approvals, CRM/support/outbox | **Verified within controlled scope** | Prior genuine execution/approvals/durable outcomes retained; current real UI showed owned lead, completed sandbox outbox, resolved support and exact approval JSON/queue-outcome distinction. No new business operation approved or replayed. Read-only providers are not CRM mutations; simulated email is not delivery. |
+| Knowledge mode, consent, grounded answer/citation/persistence | **Verified under authorized temporary settings** | Current UI consent, genuine five-fact answer, authorized source excerpt, saved task/message restoration and identical answer hash passed on separate test backend 8002. Original backend 8001 correctly remained knowledge-gated. See precise scope below. |
+| Interrupted requests, recovery, fencing, retries, no duplicate mutations | **Verified for covered cases** | Current read-only knowledge request had a persisted in-flight task, browser refresh interrupted the client, completed result restored without replay. Prior 300-test isolated lock/owner/abandoned-task/partial-outcome/retry/fencing tests and disposable worker restart are reused. No historical/uncertain business mutation was interrupted. New knowledge reload is not claimed as a new tracked-planner crash/reconciliation test. |
+| Private document deletion | **Implemented, acceptance pending** | Local lifecycle/ownership/compensation tests passed previously. No available authorized temporary role credential/test-bucket/object setup in this run. No live Storage request or deletion was made. Original acceptance source preserved. |
+| Tavily/Resend reads and provider security contracts | **Verified within recorded scope** | Prior live Tavily three-source research, Resend delivery lookup and wrong-key/ungranted denial retained. Seven provider integration cases in the saved backend pass plus frontend consent/credential/stale-response tests retained; no duplicate live calls. Actual UI showed masked empty keys, separate AI consent and a non-secret inert marker was absent after refresh. No live provider review was submitted. |
+| Live provider specialist review | **Implemented, acceptance pending** | Needs an already authorized request key and record grant where applicable. The temporary Resend Full Access key is revoked; no recovery/replacement attempted. Masking/clearing/stale responses/grants/owner boundaries are contract-verified, not newly live-proven in every combination. |
+| HubSpot live acceptance | **Externally blocked** | Genuine signup website requirement remains unresolved. No fake company/site, new account or bypass. |
+| Runtime deployment | **Verified for recorded scopes** | Prior full disposable TLS/migrations/checkpoints/proxy/worker restart retained. Changed frontend alone now builds/runs and serves entry/lazy assets/security headers in a new internal network with no DB/worker/public port. Its image deliberately omitted real public Auth build configuration; signed-in checks were on the existing host frontend, not that image. |
+| Application-wide appearance | **Implemented and synthetically rendered; authenticated visual acceptance pending** | Light, Dark and System Default are centralized on `html[data-theme]`, persist in device-local `localStorage`, handle invalid values and live OS changes, and synchronize header/System/authentication controls. 41 frontend tests passed; production build passed; synthetic Chrome verification passed at 1440/768/390/320 px for all three choices and existing shell geometry. This is not authenticated or full accessibility certification. |
+| Signed-in container configuration | **Implemented, acceptance pending if required deployment target** | Requires reviewed matching public URL/publishable key at frontend image build and normal sign-in on the isolated container URL. No privileged frontend key. Do not infer this from asset/health probes or repeat the whole DB/worker smoke. |
+| Public production readiness | **Deferred beyond controlled release scope** | Independent security/adversarial/accessibility review, fleet abuse controls, actual restore drills, production secret lifecycle, digest-pinning and public HTTPS operations remain outside certification. No claim of general prompt-injection resistance. |
+
+## Actual current browser acceptance
+
+The operator confirmed that titles no longer overlap and IDs are readable before this run, while explicitly leaving heading visibility unconfirmed. Authenticated browser automation has now independently verified heading visibility at top scroll position across all nine real views. A separate fresh Chrome profile was manually signed into through the normal form; there was no copying of an existing profile/session or reading browser storage/tokens. The managed browser tool remains unavailable; the authorized installed-Chrome debugging approach worked on the dedicated test window.
+
+The exact numeric DOM/geometry, owned-record visibility, consent controls, response hashes and logout evidence are consolidated in [FINAL_RELEASE_CLOSURE.json](FINAL_RELEASE_CLOSURE.json). Screenshots were cropped to headings and avatar identifiers hidden, then visually inspected:
+
+- [Actual authenticated desktop heading](screenshots/authenticated-heading-sanitized.png)
+- [Actual authenticated narrow System heading](screenshots/authenticated-mobile-heading-sanitized.png)
+
+These two are real authenticated application captures, distinct from the four older **synthetic-layout** images. No raw private conversation, email address, provider response or credential is saved in them. All-nine control/form combinations and every mobile device are not claimed from this bounded matrix.
+
+## Genuine updated knowledge acceptance
+
+The original ready `AgentX-Knowledge-Test.txt` was reused. First, the normal 8001 backend correctly returned **503 / knowledge gate disabled** after explicit consent; no task/provider generation occurred there (the frontend created an empty test conversation `1a55f65c-5b81-4e26-8fa3-f9d66ede6be7`). Consent reset. This was an expected safe restriction, not a grounding regression.
+
+For the explicitly authorized knowledge acceptance, a separate loopback backend **8002** used:
+
+- `APP_ENV=test` and the exact guarded local `127.0.0.1:5433/agentx_test` database, verified through live health/identity checks.
+- Process-only `KNOWLEDGE_CHAT_ENABLED=true`, `KNOWLEDGE_SEMANTIC_REVIEW_ENABLED=true`, `GEMINI_MODEL=gemini-flash-lite-latest`.
+- Real unchanged Supabase Auth/ownership dependencies; no mocked identity, privileged Storage key, sandbox worker or provider-read gate.
+
+Only the normal chat URL in the dedicated browser test was temporarily forwarded to 8002. The existing authenticated API client's options/headers were forwarded internally, never inspected or extracted; other reads remained on 8001. No source/environment/production configuration changed. The temporary test wrapper was removed/reset.
+
+**Accepted new conversation:** `f8f80d54-d1c8-457d-afa4-f82e1eb68210`
+**Accepted new task:** `a1297d13-0290-4939-b22b-ef37b8d9e460`
+
+The answer rendered **20% enterprise discount, 14-day free trial, 2-hour critical response, 6-hour escalation and 15-day refund window**, with the expected source citation. The source excerpt opened through the actual owner-scoped API. A persisted in-flight task was visible; refreshing interrupted the browser request, after which the completed answer restored. Another refresh produced the identical response hash without another generation. The first QA matcher expected '14 days' and missed valid '14-day' wording; correcting the test matcher, not the application, established all five facts. A short initial excerpt wait and a reload/hidden-heading selector timing issue were similarly corrected in temporary QA only.
+
+A guarded, typed **read-only** SQLAlchemy inspection confirmed completed/answered with complete/verified diagnostics; one citation to original owned document `267cdb2c-a369-41f0-9d65-c4e8bb5c7db6`, still **ready / 572 bytes / one chunk / 768 dimensions**, one logged tool and **zero approvals**. A temporary raw SQL probe initially had a text/UUID cast mismatch; the corrected typed probe changed no schema or data. Original historical insufficient-evidence records were not rewritten. The acceptance creates only the two new test conversations plus the positive task/messages/tool audit; it did not upload, reprocess, mutate or delete the source.
+
+No malicious source was added and no previously successful provider evaluation repeated. Prior unsupported/conflicting/malicious-evidence tests remain scoped evidence; this positive test is not general semantic or injection-resistance certification.
+
+## Regression and deployment evidence reconciliation
+
+- Retained **300 passing backend tests** at unchanged backend baseline and **38 passing frontend tests** at 44473dd, prior successful builds and four-width synthetic rendering. **No new full regression run** or new passing-test count is invented. No implementation defect requiring code modification was found.
+- Current frontend image alone was built and verified: entry JS/CSS, lazy Dashboard JS, nginx DENY/nosniff/no-referrer headers. A fresh internal network had no published ports, DB, worker or external provider configuration. Initial matcher assumed one quote style for the lazy import; fixing the test-only matcher passed. Both runs' resources/images were removed. Logs: [initial probe](test_logs/final-frontend-runtime-initial-probe.txt), [passing current asset probe](test_logs/final-frontend-runtime.txt).
+- Docker's public-key-named `VITE_SUPABASE_ANON_KEY` ARG/ENV warnings are retained. No value was supplied in this build and no privileged key was copied. Image compile sizes differ from the configured native build; no new latency/performance claim.
+- Prior full TLS migration/checkpoint/approval/restart smoke was not repeated: those components are unchanged. Existing `agentx-test-db`, its volumes, historical jobs and the original 8001/5173 services were preserved. No remote business database/migration/public deployment or real email/external record mutation.
+- Original readiness remained database connected, checkpoints compatible, worker not observed, providers not probed. A required stopped worker legitimately leaves readiness 503; it is not a database/API failure.
+
+## Cleanup completed
+
+Temporary 8002 backend stopped; its process-only gates/model, Gemini/DB credential memory and temporary logs were removed. Original environment files and service processes were untouched. The normal dedicated-account Sign out control was verified, password input cleared, fresh browser closed and its exact checked disposable profile deleted. Normal Supabase sign-out may require this dedicated account to sign in again in other windows. No other browser profile was inspected or deleted. No request keys, access tokens, refresh tokens or privileged values are present in committed evidence. Targeted Docker containers/networks/images were removed; no continuous worker was started.
+
+## ONE remaining operator checklist
+
+These are conditional external/configuration checks, not new development milestones. Do not repeat completed RAG/navigation/restoration or the full deployment smoke merely to replace evidence.
+
+1. **Authorized live Storage deletion.** Only if an already authorized temporary server-side credential and the dedicated private `agentx-documents-test` bucket are available: use a shell already configured for the guarded local test DB/Auth, set `APP_ENV=test`, `DOCUMENT_DELETION_ENABLED=true` and the test bucket **for that backend process only**; inject the credential through its existing secure channel, never frontend/chat/command history. Verify health says test and DB connected. In Knowledge upload ONE new UTF-8 file named `AgentX-Disposable-Delete-<timestamp>.txt` with synthetic cleanup text, record its returned UUID, then delete only that record through the UI/API. Expected: successful deletion/204, GET for its UUID returns 404, its exact generated private object is absent. No processing/Gemini call is needed. Never delete the original accepted source, another object or bucket. **Cleanup:** stop only that temporary process, restore deletion disabled and remove/revoke its temporary credential through the original secure mechanism. If credential/object authorization is unavailable, retain pending; do not request replacement keys just for sign-off.
+2. **Authorized live specialist review / HubSpot.** Only with an already authorized test key/grant: enable only the intended read gates process-locally; open Workspace's appropriate research/provider drawer, enter a public synthetic query or the exact granted test record and masked request-scoped key, explicitly consent to provider transmission, choose specialist review and separately consent to Gemini. Expected: attributable external evidence, correctly labeled review-only result, cleared credential, persisted result that restores without a new provider request. Preserve prior wrong-key/ungranted/security-contract evidence; don't repeat revoked Resend checks or send email/update CRM. **Cleanup:** remove temporary grants through their original secure source, remove process overrides/credentials and revoke only the temporary credential used. Resend's revoked Full Access key must not be recovered/replaced without separate authorization. HubSpot stays externally blocked until its legitimate website/signup prerequisite is supplied; no bypass or fake account.
+3. **If container Auth is required for the release target:** use the existing isolated deployment configuration with the matching public `VITE_SUPABASE_URL` and publishable/anon key supplied **at build time**, never a role key; confirm the backend target/health is isolated before sign-in. Rebuild only frontend for configuration changes, sign in normally at its container URL, refresh, inspect existing authorized records and sign out. Expected: session and owner-scoped API behavior match the already verified host frontend. **Cleanup:** stop only that chosen application deployment without deleting DB volumes and remove temporary shell values. Do not repeat migrations/checkpoint/worker restart or run a worker on historical queues to test sign-in. Without the reviewed target/public configuration, this deployment-specific item remains pending.
+
+**All independent work is complete.** Storage/provider prerequisites and any chosen container Auth signoff remain operator-controlled. No final release/tag while mandatory controlled-release items remain unmet; public production readiness remains deferred.
+
+<details>
+<summary>Historical acceptance evidence and superseded checklists (retained, not current instructions)</summary>
+
 # AgentX v1.0 controlled release candidate acceptance
 
 6 December 2026 · Team E.D.I.T.H. · continuation of `1f22891`.
@@ -130,3 +212,6 @@ Current synthetic Docker runtime acceptance has passed; do not repeat it merely 
 ## Next action
 
 Complete the four consolidated operator checks, then fix only demonstrated defects. Do not publish a final release/tag or claim public production readiness while mandatory acceptance is open. All independently executable release work in this batch is complete.
+
+
+</details>

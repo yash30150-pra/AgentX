@@ -83,13 +83,26 @@ try{
    assert.ok(direct.heading>=direct.header,'Direct navigation clipped '+view)
   }
 
+  await evaluate(`document.querySelector('.ax-theme-control button[aria-label="Light"]').click()`)
+  await waitFor(`document.documentElement.dataset.theme==='light' && document.querySelector('.ax-theme-control button[aria-label="Light"]').getAttribute('aria-checked')==='true'`)
+  const lightSelection=await evaluate(`(()=>{const b=document.querySelector('.ax-theme-control button[aria-label="Light"]');return {theme:document.documentElement.dataset.theme,checked:b.getAttribute('aria-checked'),background:getComputedStyle(document.querySelector('.ax-app')).backgroundColor,text:getComputedStyle(document.querySelector('.ax-page-heading h1')).color}})()`)
+  assert.equal(lightSelection.theme,'light');assert.equal(lightSelection.checked,'true');assert.notEqual(lightSelection.background,lightSelection.text)
+  await evaluate(`document.querySelector('.ax-theme-control button[aria-label="Dark"]').click()`)
+  await waitFor(`document.documentElement.dataset.theme==='dark' && document.querySelector('.ax-theme-control button[aria-label="Dark"]').getAttribute('aria-checked')==='true'`)
+  const darkSelection=await evaluate(`(()=>{const b=document.querySelector('.ax-theme-control button[aria-label="Dark"]');return {theme:document.documentElement.dataset.theme,checked:b.getAttribute('aria-checked'),background:getComputedStyle(document.querySelector('.ax-app')).backgroundColor,text:getComputedStyle(document.querySelector('.ax-page-heading h1')).color}})()`)
+  assert.equal(darkSelection.theme,'dark');assert.equal(darkSelection.checked,'true');assert.notEqual(darkSelection.background,darkSelection.text)
+  await evaluate(`document.querySelector('.ax-theme-control button[aria-label="System Default"]').click()`)
+  await waitFor(`document.querySelector('.ax-theme-control button[aria-label="System Default"]').getAttribute('aria-checked')==='true'`)
+  const systemSelection=await evaluate(`({theme:document.documentElement.dataset.theme,checked:[...document.querySelectorAll('.ax-theme-control button')].find(b=>b.getAttribute('aria-label')==='System Default').getAttribute('aria-checked')})`)
+  assert.ok(['light','dark'].includes(systemSelection.theme));assert.equal(systemSelection.checked,'true')
+
   await evaluate(`document.querySelector('#page-content').scrollTop=600;location.reload()`)
   await waitFor('document.querySelectorAll(".ax-conversation-entry").length===20')
   await waitFor('document.querySelector("#page-content").scrollTop===0')
   const shot=await call('Page.captureScreenshot',{format:'png'})
   const screenshot=path.join(root,'deliverables','screenshots','synthetic-layout-'+width+'.png')
   await mkdir(path.dirname(screenshot),{recursive:true});await writeFile(screenshot,Buffer.from(shot.data,'base64'))
-  results.push({width,rows:measurements.rows.length,geometry:{header_bottom:measurements.header.bottom,main_top:measurements.main.top,heading_top:measurements.titleHeading.top,minimum_row_gap:Math.min(...measurements.rows.slice(1).map((row,i)=>row.row.top-measurements.rows[i].row.bottom)),maximum_visible_title_lines:Math.max(...measurements.rows.map(row=>row.title.height/row.lineHeight))},non_overlapping:true,two_line_titles:true,ids_separate:true,headings_clear:true,main_no_horizontal_overflow:true,internal_scroll_preserved:true,all_nine_direct_views:true,back_forward_top:true,refresh_top:true,screenshot:path.relative(root,screenshot).replaceAll('\\','/')})
+  results.push({width,rows:measurements.rows.length,geometry:{header_bottom:measurements.header.bottom,main_top:measurements.main.top,heading_top:measurements.titleHeading.top,minimum_row_gap:Math.min(...measurements.rows.slice(1).map((row,i)=>row.row.top-measurements.rows[i].row.bottom)),maximum_visible_title_lines:Math.max(...measurements.rows.map(row=>row.title.height/row.lineHeight))},non_overlapping:true,two_line_titles:true,ids_separate:true,headings_clear:true,main_no_horizontal_overflow:true,internal_scroll_preserved:true,all_nine_direct_views:true,back_forward_top:true,refresh_top:true,theme_light_verified:true,theme_dark_verified:true,theme_system_verified:true,light_selection:lightSelection,dark_selection:darkSelection,system_selection:systemSelection,screenshot:path.relative(root,screenshot).replaceAll('\\','/')})
  }
  passed=true
 }finally{
