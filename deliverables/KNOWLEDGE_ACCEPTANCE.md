@@ -1,5 +1,7 @@
 # Knowledge Intelligence: controlled-sandbox acceptance
 
+Latest consolidated release decision and outstanding operator checklist: [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Evidence below retains its original date and scope.
+
 Current application-wide sign-off: see [BACKEND_OPERATIONAL_ACCEPTANCE.md](BACKEND_OPERATIONAL_ACCEPTANCE.md). Its consolidated checklist supersedes the component checklist below; the component verification evidence remains historical.
 
 Checkpoint: continuation of `59c7155`, 6 December 2026. This report covers knowledge functionality, not whole-project or production readiness.

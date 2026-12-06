@@ -1,4 +1,4 @@
-# Local container preparation
+# Controlled local deployment
 
 From Windows PowerShell run `& D:\EDITH\scripts\deployment-smoke-test.ps1` to
 exercise the disposable deployment. The script selects an independent Compose file
@@ -133,8 +133,23 @@ proxy upload ceiling is 11 MiB and must be reviewed alongside configured backend
 upload limits. Never enable real provider mutations merely to test deployment.
 
 
-## Current controlled-backend verification
+## Historical controlled-backend verification
 
 See [the consolidated operational acceptance report](../deliverables/BACKEND_OPERATIONAL_ACCEPTANCE.md) for current build/test evidence and the single remaining manual checklist. Docker image builds for the current code passed under unique temporary tags, which were removed without touching existing containers, volumes or test data. No containers or continuous workers were started for that build check. Earlier host TLS/proxy/restart smoke success is historical and does not certify this updated runtime. Do not start the full disposable smoke worker under an instruction requiring all continuous workers to stay stopped; obtain the appropriate separately scoped runtime acceptance first.
 
 A continuous worker reserves one extra PostgreSQL connection for its presence marker. Account for API, worker, checkpoint and migration sessions when sizing Supabase pool limits. Marker presence only means the session holds the marker; it cannot establish responsiveness or progress. Scoped --once workers intentionally do not advertise global availability. The authenticated queue exposes retry/expiry information; terminal and uncertain operations require review instead of uncontrolled replay. No migration or checkpoint setup runs on application startup.
+
+## Current release-candidate runtime acceptance — 6 December 2026
+
+The current source passed scripts/deployment-smoke-test.ps1 in a fresh project-owned internal TLS database. Migrations through 20261204_02, pgvector (0.8.7 in the PG16 test image), checkpoint setup, actual database health, compiled entry assets, nginx headers, unauthenticated rejection, exact approved synthetic outcomes, backend restart, supervised worker restart and fresh post-restart work all passed. Readiness confirmed compatible checkpoints and an observed worker connection. Cleanup and absence of that run's resources were verified; agentx-test-db was preserved. This supersedes the earlier build-only runtime gap, not live browser/Auth acceptance. See [release evidence](../deliverables/RELEASE_ACCEPTANCE.md).
+
+Run from Windows PowerShell with Docker available:
+
+```powershell
+Set-Location D:\EDITH
+.\scripts\deployment-smoke-test.ps1
+```
+
+The script supplies fresh credentials only to its private Compose environment and validates connected cluster/user/database/TLS before initialization. It does not source backend/.env, publish a port, contact Supabase or claim live Auth/provider acceptance. It initializes only a fresh disposable database; a normal application startup still never migrates or initializes checkpoints. It starts a disposable supervised worker on its fresh synthetic queue, never a worker against existing history. Keep this distinction when choosing operational commands. For normal shutdown, use docker compose stop; never copy disposable down/volume cleanup to the regular project.
+
+Authenticated frontend image operation additionally needs the matching public Supabase URL and publishable key at build time. The smoke deliberately omits them. No privileged key may be injected into browser builds. Actual public HTTPS/certificate verification, production secret rotation/restore drills and wider security/abuse acceptance remain separately gated. Base image tags are mutable; a reproducible/public release needs a reviewed pin/update policy, not an inference from a single build.

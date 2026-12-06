@@ -1,5 +1,6 @@
 """Internal disposable-container probe. Run via deployment-smoke-test.ps1."""
 import os
+import json
 import re
 import sys
 from time import monotonic, sleep
@@ -39,6 +40,17 @@ def main(operation):
         with checkpoint_saver() as saver:
             saver.setup()
         return
+    if operation == "status":
+        from alembic.script import ScriptDirectory
+        head = ScriptDirectory.from_config(Config("alembic.ini")).get_current_head()
+        with engine.connect() as conn:
+            revision = conn.scalar(text("SELECT version_num FROM alembic_version"))
+            vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname='vector'"))
+            conn.execute(text("SELECT '[1,2,3]'::extensions.vector"))
+        if revision != head or not vector:
+            raise RuntimeError("Migration or vector compatibility failure")
+        print(json.dumps({"revision":revision,"pgvector":vector,"tls":True,"identity_verified":True}))
+        return
     if operation not in {"seed", "seed-after-restart", "verify", "verify-after-restart"}:
         raise ValueError("Unknown probe")
     objective = "Qualify synthetic lead " + ("B" if operation.endswith("-after-restart") else "A")
@@ -57,6 +69,7 @@ def main(operation):
                 workflow = db.query(SandboxWorkflow).filter_by(objective=objective).one()
                 if workflow.status == "completed" and verified_completed_result(
                         db, workflow, db.get(Approval, workflow.approval_id), db.get(Task, workflow.task_id)):
+                    print(json.dumps({"workflow_status":"completed","outcome_verified":True,"after_restart":operation.endswith("-after-restart")}))
                     return
                 db.rollback()
                 sleep(1)

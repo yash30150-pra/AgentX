@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Final controlled release verification — 2026-12-06
+
+Final isolated backend 300/300 and frontend 30/30 passed; compilation/model/head checks passed. Focused authenticated Dashboard code splitting removed the >500 kB warning (entry 444.08 kB; separate Dashboard 87.19 kB). Current Docker build and full fresh internal TLS deployment smoke passed migrations, pgvector, checkpoints, assets/proxy/headers/auth denial, approved synthetic outcomes, disposable-worker restart, post-restart work and readiness; cleanup verified with original test database preserved. No default gates, secrets, remote database or application backend behavior changed. Browser initialization remains unavailable; real Storage deletion/new provider review/browser checks remain pending, HubSpot blocked. See deliverables/RELEASE_ACCEPTANCE.md for the single current decision/checklist and exact evidence. No final release tag/public deployment; next task is outstanding operator acceptance only.
+
 ## Consolidated frontend transformation - 2026-12-06
 
 Integrated all nine controlled application destinations into a responsive persistent shell, redesigned auth/Workspace, added real CRM search/pagination, shared status/copy/empty-state controls, bounded-record dashboard metrics and observed dependency readiness. Existing backend/credentials/gates and 300-test baseline unchanged. Frontend regression: 30 distinct passed, build passed with bundle warning. Browser/desktop initialization remains blocked (os error 3); no rendered/live acceptance claimed. See deliverables/FRONTEND_ACCEPTANCE.md for coverage, exact files, logs and one consolidated outstanding manual checklist. Next: authenticated integrated visual acceptance, not additional feature development.

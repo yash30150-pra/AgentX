@@ -7,3 +7,9 @@ Start the backend, worker and frontend using SETUP_GUIDE.md. Sign in as a test u
 3. Select the created lead and propose the notes from `sample_tasks/operations_task.json`. Approve the separate update and inspect the changed lead.
 
 Approvals are required for each sensitive sandbox action. Activity and workflow panels show actual records; a missing or unverified result must not be presented as success. Use a different synthetic company name if a prior demo already created it. See Swagger at `http://localhost:8001/docs` for authenticated API requests and the exact approval schema.
+
+## Current nine-view demonstration (controlled candidate)
+
+Use Overview for real loaded-record counts and observed dependency health, then AI Workspace. Reopen the accepted conversation/task listed in RELEASE_ACCEPTANCE.md to show restored coordination and progress without another provider request. Workspace research/provider drawers keep external consent separate; Knowledge uses Document retrieval mode and separate document consent. Navigate to Sales & CRM for the owned record table and exact sandbox proposals, Approvals for the immutable payload/decision, back to Sales & CRM for the verified outcome/simulated outbox, Support for human-written approved resolutions, Execution history for persisted tool/task records and System & account for actual readiness/account controls. Do not execute historical actions for a demo. New work requires clearly labeled synthetic inputs, a fresh explicit approval and a scoped authorized worker. No real email or external CRM mutation is part of this demonstration.
+
+A current synthetic TLS/container/worker restart demonstration passed automatically; this is not a substitute for the outstanding authenticated visual acceptance. The only remaining operator checklist is in RELEASE_ACCEPTANCE.md.

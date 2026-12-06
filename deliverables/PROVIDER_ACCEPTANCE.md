@@ -1,5 +1,7 @@
 # External provider integration — controlled read-only scope
 
+Latest consolidated release decision and outstanding operator checklist: [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Evidence below retains its original date and scope.
+
 Current application-wide sign-off: see [BACKEND_OPERATIONAL_ACCEPTANCE.md](BACKEND_OPERATIONAL_ACCEPTANCE.md). Its consolidated checklist supersedes the component checklist below; the component verification evidence remains historical.
 
 Continuation of `f3749ad`, 6 December 2026. This is a provider implementation and contract-acceptance report, not live deployment or production certification.

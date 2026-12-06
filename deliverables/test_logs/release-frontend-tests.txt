@@ -1,0 +1,48 @@
+
+> agentx-frontend@0.1.0 test
+> node --test --test-concurrency=1 tests/*.test.js
+
+✔ conversation and task IDs restore the same canonical conversation without generation (2.4764ms)
+✔ authentication and owner failures never bypass access checks (1.6478ms)
+✔ duplicate titles do not determine selection and invalid identifiers make no request (1.6248ms)
+✔ knowledge evidence and safe provider failure survive restoration as saved metadata (1.6115ms)
+✔ completed, skipped, failed and review-only counts remain distinct (2.9187ms)
+✔ safe Markdown renders formatting without executable HTML, images or unsafe links (1667.903ms)
+4:12:29 pm [vite] (client) [optimizer] bundling dependencies...
+✔ navigation preserves canonical conversation IDs and rejects unknown views (2.1691ms)
+✔ loaded metrics distinguish completed, failed/review and pending without fabricating totals (1.215ms)
+✔ all nine application destinations render with sandbox boundaries and accessible navigation (2272.7933ms)
+4:12:33 pm [vite] (client) [optimizer] bundling dependencies...
+✔ task table and badges render actual record statuses, escape content and support empty filters (1035.3733ms)
+4:12:34 pm [vite] (client) [optimizer] bundling dependencies...
+✔ approval controls retain exact payload, task identity and separate outcome language (940.7967ms)
+✔ new presentation primitives never interpret HTML and copy control advertises its actual action (272.965ms)
+✔ document interface supports five formats and citations retain multiple source locations (1415.5917ms)
+4:12:38 pm [vite] (client) [optimizer] bundling dependencies...
+✔ terminal or uncertain workflows never offer an execution shortcut (981.2168ms)
+4:12:41 pm [vite] (client) [optimizer] bundling dependencies...
+✔ provider and AI consent are independent; credentials clear before any transmission (2.2865ms)
+✔ late provider responses cannot replace newer results or cross unmount/session changes (0.2323ms)
+✔ provider panel masks credentials and labels review-only evidence without unsafe HTML (1099.6748ms)
+✔ authenticated provider requests keep credentials in headers and never the persisted body (514.2117ms)
+✔ unchanged retry reuses key; changed or confirmed request gets a new one (1.0285ms)
+✔ opaque retry key survives reload without saving the request payload (0.367ms)
+✔ polls sequentially, shows persisted progress and stops at its bound (3.4257ms)
+✔ changing conversation aborts and ignores an older in-flight response (0.8352ms)
+✔ terminal task stops polling and a network failure exposes a safe error (1.1612ms)
+✔ persisted plan renders active, failed, skipped and terminal states accurately (865.6081ms)
+✔ consent is required and credentials clear before request on success or failure (2.2994ms)
+✔ source links reject executable schemes and embedded credentials (0.3275ms)
+✔ interface renders masked empty credentials, consent and initially disabled submit (1449.842ms)
+4:12:48 pm [vite] (client) [optimizer] bundling dependencies...
+✔ Workspace requires explicit proposal consent and keeps approval separate (802.305ms)
+✔ document retrieval requires explicit consent and never enables planning (1.6624ms)
+✔ authenticated chat client transmits the selected Gemini planning option (642.3229ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25580.6037

@@ -1,5 +1,7 @@
 # AgentX frontend transformation acceptance
 
+Latest consolidated release decision and outstanding operator checklist: [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Evidence below retains its original date and scope.
+
 6 December 2026 · continuation of `71ae320` · Team E.D.I.T.H.
 
 ## Assessment

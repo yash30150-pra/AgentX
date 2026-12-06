@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "baseline": "1f22891",
+  "backend": {
+    "run": 300,
+    "passed": 300,
+    "skipped": 0
+  },
+  "frontend": {
+    "run": 30,
+    "passed": 30,
+    "skipped": 0
+  },
+  "migration_head": "20261204_02",
+  "model_drift": false,
+  "python_compilation_files": 97,
+  "disposable_runtime": {
+    "run": "agentxsmokeaf934e88c04745cf9e8bc09e6e1710ed",
+    "passed": true,
+    "tls": true,
+    "pgvector": "0.8.7",
+    "checkpoint_init": true,
+    "unauthenticated_denied": true,
+    "static_assets": true,
+    "headers": true,
+    "worker_restart": true,
+    "approved_outcomes": true,
+    "readiness": true,
+    "cleanup_verified": true
+  },
+  "browser_acceptance": false,
+  "live_auth_in_container": false,
+  "public_release": false
+}

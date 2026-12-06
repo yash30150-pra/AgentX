@@ -1,5 +1,7 @@
 # Core backend operational acceptance
 
+Latest consolidated release decision and outstanding operator checklist: [RELEASE_ACCEPTANCE.md](RELEASE_ACCEPTANCE.md). Evidence below retains its original date and scope.
+
 6 December 2026 — continuation of `c8dd431`. Controlled sandbox release only.
 
 ## Completion assessment
