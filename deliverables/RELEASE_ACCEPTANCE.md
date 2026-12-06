@@ -2,6 +2,29 @@
 
 6 December 2026 · Team E.D.I.T.H. · continuation of `1f22891`.
 
+## Latest correction: history overlap and persistent header — 6 December 2026
+
+**New operator evidence:** the authenticated screenshot after defa2d0 still showed overlapping conversation titles/IDs and Workspace heading clipping. The previous source-only refinement was insufficient. Nothing in the saved conversation or historical insufficient-evidence result was changed.
+
+**Underlying corrections:** the height-limited history flex list allowed rows to shrink while wrapped text had visible overflow. ConversationHistory now owns non-shrinking row wrappers, two-line ellipsized titles, a distinct monospace ID line, full accessible title/ID labels and an expandable keyboard/touch disclosure outside the selection button. Expansion grows the row, not its neighbor's content. Duplicate titles still select by canonical UUID; selected highlighting and independent scroll remain. Narrow screens retain an independently scrollable compact list.
+
+The shell now uses a viewport grid with separate header/main/footer rows. The persistent header is no longer a sticky overlay in the same scrolling document as the heading. Main alone scrolls and resets for view changes/refresh; conversation transcript/history scroll positions are retained. No global window scrolling is requested. All nine destinations share the correction.
+
+**Verification:** full `npm test` **38 passed, zero failed/skipped**; production build passed (entry 444.08 kB, Dashboard 95.73 kB, CSS 35.31 kB, no >500 kB warning). Two new unit methods plus existing updated contract assertions were run; no unrelated backend/provider/deployment check repeated. Logs: `test_logs/history-header-tests.txt`, `test_logs/history-header-build.txt`.
+
+**Rendered browser verification WAS possible for isolated synthetic fixtures.** Managed interactive browser access still returns kernel-assets os error 3. A separate installed headless Chrome with a fresh disposable profile and loopback fixture rendered the real ApplicationShell, PageHeading, ConversationHistory and CSS without auth/backend/provider imports or records. `cd D:\EDITH\frontend; npm run test:layout` runs this optional test (requires installed Chrome/Edge; no new dependencies). Initial restricted launch did not start its endpoint; authorized host execution passed.
+
+At 1440/768/390/320px (900px tall), each with 20 duplicate/long/unbroken titles, computed bounds verified nonoverlap, <=2 title lines, separate IDs, full disclosure expansion, selection, no main/document horizontal overflow, independent list/transcript scrolling, headings below header, all-nine direct navigation and view changes, Back/Forward and refresh-to-top. Minimum row gap was 7px; main starts exactly after the 76px desktop / 64px narrow header. Actual numeric evidence is [LAYOUT_RENDER_VERIFICATION.json](LAYOUT_RENDER_VERIFICATION.json); log: `test_logs/history-header-rendered.txt`. The four widths are browser scenarios, not four extra unit methods counted in 38.
+
+Synthetic screenshots (clearly labeled in-frame) were captured and desktop/390px images inspected:
+
+- [1440px desktop](screenshots/synthetic-layout-1440.png)
+- [768px](screenshots/synthetic-layout-768.png)
+- [390px](screenshots/synthetic-layout-390.png)
+- [320px](screenshots/synthetic-layout-320.png)
+
+These are genuine rendered fixtures, **not** screenshots of authenticated customer records, functional acceptance of all nine view contents, or full mobile/browser certification. Test browser/profile/server were closed/cleaned up. Authenticated operator confirmation remains: revisit the same long/duplicate-title list, check visible IDs and disclosure, scroll then switch/refresh views and confirm headings; confirm transcript/history scroll is retained when returning. Existing external/security release items below remain unchanged. No credential, environment, database, historical record, approval, gate, worker or unrelated component changed.
+
 ## Latest operator-reviewed frontend refinement — 6 December 2026
 
 **Evidence:** the operator reviewed all nine views in an authenticated desktop session and approved the design foundation. Page rendering was observed; this does not establish completion of each functional workflow, session restoration, mobile testing or security acceptance. The saved insufficient-evidence response remains historical and unchanged; no RAG/provider request or data rewrite was performed.
@@ -23,9 +46,9 @@ System observations separate API response, verified database connectivity, compa
 | Stage | Assessment |
 | --- | --- |
 | Controlled-scope implementation | Complete for the reviewed core scope; no unrelated features added. |
-| Integrated automated acceptance | Prior backend 300 passed; current frontend 36 passed. Earlier compilation/model/runtime evidence retained without redundant reruns. External identity/providers were mocked in automated tests. |
+| Integrated automated acceptance | Prior backend 300 passed; current frontend 38 passed. Earlier compilation/model/runtime evidence retained without redundant reruns. External identity/providers were mocked in automated tests. |
 | Current local container deployment | Verified at 3ca8dec on a disposable internal TLS database. Latest presentation-only assets are build/test verified, not container-retested. No public or remote deployment. |
-| Authenticated browser/visual acceptance | Operator observed nine authenticated desktop views; latest clipping/refinement and mobile/function recheck pending. Automation still fails os error 3. |
+| Authenticated browser/visual acceptance | Operator desktop review recorded; synthetic headless layout/geometry passed four widths. Authenticated correction/function recheck pending; interactive automation still fails os error 3. |
 | Live external acceptance | Partial; previous authorized live evidence retained, outstanding Storage/review/browser items below. HubSpot is externally blocked. |
 | Public production readiness / final release | Not certified. No public release or final version tag created. |
 
@@ -36,7 +59,7 @@ The candidate is ready for the outstanding integrated operator acceptance and co
 | Section | Current evidence | Classification / boundary |
 | --- | --- | --- |
 | Supabase Auth, sessions, subject mapping | Earlier operator two-account sign-ins; current automated identity mapping/isolation regression | Implemented/isolated verified. Updated UI live sign-in and restoration still pending. Never infer Auth success from a container health endpoint. |
-| All nine views/navigation/account | Current 36-test frontend run and operator-reported nine-view desktop rendering | Implemented/contract verified; operator desktop review recorded, refinement/mobile/keyboard acceptance pending. |
+| All nine views/navigation/account | Current 38-test frontend run, four-width synthetic shell/history geometry and operator-reported nine-view desktop rendering | Implemented/contract verified; operator desktop review recorded, refinement/mobile/keyboard acceptance pending. |
 | Gemini planning, Supervisor/Sales/Support | Prior operator tasks with 5 processed, 3 completed, 1 skipped, 0 failed, 1 review-only; current mocked planning/dependency/tool/progress regression | Existing live evidence retained, no repeated generation. Configured default model availability is not guaranteed; the working `gemini-flash-lite-latest` was a process-local operator override, not an environment-file change. |
 | Conversation/task restoration | Existing accepted conversation `9a18501d-c3dc-474a-b221-3ecbdaef17b9` / task `b2ab2783-c96e-432a-85d7-0d871a835fd1`; current restoration and persisted-ID tests | Same records restored previously without execution; current redesigned UI sign-off pending. |
 | CRM, support, proposals, approval, outcomes | Prior operator sales/outbox/resolution; current HTTP/PostgreSQL regression; fresh disposable approved workflow A and post-restart workflow B independently verified | Controlled sandbox execution verified, not external CRM/email mutations. Synthetic fixture research and human-written support responses remain explicitly labeled. |

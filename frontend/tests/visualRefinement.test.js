@@ -7,21 +7,21 @@ import {createServer} from 'vite'
 import {focusViewStart} from '../src/services/navigation.js'
 import {readinessPresentation,taskDistribution,humanLabel} from '../src/services/presentation.js'
 
-test('view navigation resets only the outer viewport and focuses without browser scrolling',()=>{
+test('view navigation resets only the main scroller and focuses without browser scrolling',()=>{
  const calls=[],transcript={scrollTop:487},history={scrollTop:193}
- focusViewStart({scrollTo:options=>calls.push(['scroll',options])},{focus:options=>calls.push(['focus',options])})
+ focusViewStart({scrollTo:options=>calls.push(['scroll',options]),focus:options=>calls.push(['focus',options])})
  assert.deepEqual(calls,[['focus',{preventScroll:true}],['scroll',{top:0,left:0,behavior:'instant'}]])
  assert.equal(transcript.scrollTop,487);assert.equal(history.scrollTop,193)
- focusViewStart({scrollTo:()=>{}},null)
+ focusViewStart(null)
 })
 test('navigation layout resets on view changes and opts out of retained browser offsets',async()=>{
  const source=await readFile('src/components/ApplicationShell.jsx','utf8')
- assert.match(source,/useLayoutEffect\(\(\)=>\{focusViewStart\(window,document.getElementById\('page-content'\)\)\},\[view\]\)/)
+ assert.match(source,/useLayoutEffect\(\(\)=>\{focusViewStart\(document.getElementById\('page-content'\)\)\},\[view\]\)/)
  assert.match(source,/scrollRestoration='manual'/);assert.match(source,/scrollRestoration=previous/)
  assert.match(source,/if\(next===view\)focusViewStart/)
  assert.doesNotMatch(source,/scrollIntoView/)
  const css=await readFile('src/index.css','utf8')
- assert.match(css,/scroll-margin-top:calc\(var\(--ax-header-height\) \+ 16px\)/)
+ assert.match(css,/grid-template-rows:auto minmax\(0,1fr\) auto/)
  assert.match(css,/scrollbar-color:#43526b #0c131f/)
  assert.match(css,/overscroll-behavior:contain/)
 })
@@ -66,7 +66,7 @@ test('refined components separate configuration, observations and loaded evidenc
   assert.match(renderToStaticMarkup(React.createElement(Distribution,{tasks:[],error:true})),/distribution unavailable/)
  }finally{await server.close()}
 })
-test('Workspace has a single page heading, accessible composer and untruncated conversation titles',async()=>{
+test('Workspace has a single page heading, accessible composer and dedicated conversation history',async()=>{
  const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'})
  try{
   const {default:Workspace}=await server.ssrLoadModule('/src/components/Workspace.jsx')
@@ -75,9 +75,9 @@ test('Workspace has a single page heading, accessible composer and untruncated c
   assert.match(html,/>Conversations<\/h2>/);assert.match(html,/for="agentx-message"/);assert.match(html,/aria-describedby="composer-help"/)
   assert.match(html,/Shift\+Enter/);assert.match(html,/aria-label="Send message" disabled/)
   const source=await readFile('src/components/Workspace.jsx','utf8')
-  assert.match(source,/title=\{c.title\}/);assert.match(source,/aria-label=\{c.title\+' · '\+c.id\}/)
+  assert.match(source,/<ConversationHistory conversations=\{conversations\}/)
   assert.match(source,/setDocumentConsent\(false\)/)
   const css=await readFile('src/index.css','utf8')
-  assert.match(css,/\.ax-conversation-list strong \{white-space:normal/)
+  assert.match(css,/-webkit-line-clamp:2/)
  }finally{await server.close()}
 })

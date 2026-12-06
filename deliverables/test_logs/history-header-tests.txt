@@ -1,0 +1,53 @@
+
+> agentx-frontend@0.1.0 test
+> node --test --test-concurrency=1 tests/*.test.js
+
+✔ conversation and task IDs restore the same canonical conversation without generation (1.151ms)
+✔ authentication and owner failures never bypass access checks (0.7175ms)
+✔ duplicate titles do not determine selection and invalid identifiers make no request (0.8903ms)
+✔ knowledge evidence and safe provider failure survive restoration as saved metadata (0.5648ms)
+✔ completed, skipped, failed and review-only counts remain distinct (1.5167ms)
+✔ safe Markdown renders formatting without executable HTML, images or unsafe links (708.758ms)
+✔ navigation preserves canonical conversation IDs and rejects unknown views (1.1766ms)
+✔ loaded metrics distinguish completed, failed/review and pending without fabricating totals (0.7813ms)
+✔ all nine application destinations render with sandbox boundaries and accessible navigation (1029.5871ms)
+✔ task table and badges render actual record statuses, escape content and support empty filters (416.8354ms)
+✔ approval controls retain exact payload, task identity and separate outcome language (216.143ms)
+✔ new presentation primitives never interpret HTML and copy control advertises its actual action (122.0955ms)
+✔ long duplicate conversation titles have independent IDs, selection and accessible complete-title disclosures (496.5376ms)
+✔ history rows cannot shrink around overflowing text; main and header have separate grid rows (5.0097ms)
+✔ document interface supports five formats and citations retain multiple source locations (715.7652ms)
+✔ terminal or uncertain workflows never offer an execution shortcut (760.4359ms)
+✔ provider and AI consent are independent; credentials clear before any transmission (2.1049ms)
+✔ late provider responses cannot replace newer results or cross unmount/session changes (0.1965ms)
+✔ provider panel masks credentials and labels review-only evidence without unsafe HTML (854.4082ms)
+4:45:15 pm [vite] (client) Re-optimizing dependencies because vite config has changed
+✔ authenticated provider requests keep credentials in headers and never the persisted body (227.1284ms)
+✔ unchanged retry reuses key; changed or confirmed request gets a new one (1.2491ms)
+✔ opaque retry key survives reload without saving the request payload (0.284ms)
+✔ polls sequentially, shows persisted progress and stops at its bound (4.4491ms)
+✔ changing conversation aborts and ignores an older in-flight response (0.8945ms)
+✔ terminal task stops polling and a network failure exposes a safe error (1.85ms)
+✔ persisted plan renders active, failed, skipped and terminal states accurately (1009.6449ms)
+✔ view navigation resets only the outer viewport and focuses without browser scrolling (1.6363ms)
+✔ navigation layout resets on view changes and opts out of retained browser offsets (9.1404ms)
+✔ missing worker presence does not turn verified database connectivity into a failure (0.6076ms)
+✔ task charts count every loaded status without rewriting historical failures or assuming success (10.2737ms)
+✔ refined components separate configuration, observations and loaded evidence safely (705.1342ms)
+✔ Workspace has a single page heading, accessible composer and dedicated conversation history (744.7636ms)
+4:45:19 pm [vite] (client) [optimizer] bundling dependencies...
+4:45:20 pm [vite] (client) [optimizer] bundling dependencies...
+✔ consent is required and credentials clear before request on success or failure (1.9606ms)
+✔ source links reject executable schemes and embedded credentials (0.2463ms)
+✔ interface renders masked empty credentials, consent and initially disabled submit (812.4452ms)
+✔ Workspace requires explicit proposal consent and keeps approval separate (850.8652ms)
+✔ document retrieval requires explicit consent and never enables planning (1.697ms)
+✔ authenticated chat client transmits the selected Gemini planning option (566.9272ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18260.4365

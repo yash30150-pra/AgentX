@@ -2,6 +2,10 @@
 
 This is an implementation checkpoint, not a claim of completion.
 
+## Conversation/header layout regression correction — 2026-12-06
+
+Operator reported post-defa2d0 history title/ID overlap and heading clipping. Corrected non-shrinking independent rows with two-line title clamp/accessible full disclosure, plus a viewport grid separating persistent header from the main scroll container. Full frontend 38/38 and build passed. Installed headless Chrome rendered actual shell/history/CSS with synthetic fixtures at four widths; geometry, long/duplicate titles, all-nine navigation, Back/Forward, refresh and internal scroll retention passed. JSON/synthetic screenshots/logs saved; actual authenticated-session recheck remains pending because the managed interactive browser still fails initialization. No backend, record, environment, credential, gate or unrelated UI changes. See PROJECT_COMPLETION.md and RELEASE_ACCEPTANCE.md.
+
 ## Operator-reviewed visual usability refinement — 2026-12-06
 
 Operator observed all nine authenticated desktop views and approved the foundation; functional/mobile acceptance is separate. Corrected outer navigation scroll/focus/history behavior without resetting internal chat scrolling, refined Workspace titles/composer, meaningful agent icons/tool labels, loaded-task count charts/IDs/timestamps and granular readiness (unobserved worker is not database failure). Full frontend 36/36 and production build passed. Browser tool still fails initialization, so clipping/mobile recheck is pending. No backend/database/environment/gate/provider/deployment change or repeat. Existing insufficient-evidence result remains historical/unchanged. See PROJECT_COMPLETION.md and RELEASE_ACCEPTANCE.md for exact evidence and remaining acceptance.
